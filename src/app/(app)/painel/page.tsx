@@ -20,7 +20,9 @@ export default async function PainelPage() {
   const monthBookings = thisMonth.filter((b) => b.check_in.slice(0, 7) === today.slice(0, 7));
   const taxCents = monthBookings.reduce((s, b) => s + (bookingTax(b)?.totalCents ?? 0), 0);
   const pendingToday = upcoming.filter((b) => b.check_in <= today && !b.checkin_completed_at);
-  const sibaPending = upcoming.filter((b) => sibaState(b).tone === "amber").length;
+  const sibaPending = upcoming
+    .flatMap((b) => b.guests)
+    .filter((g) => g.siba && g.siba.status !== "sent").length;
 
   if (!propertyCount) {
     return (

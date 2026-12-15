@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { countryOptions } from "@/lib/countries";
 import { submitCheckin } from "./actions";
 
@@ -85,10 +85,15 @@ const emptyGuest = (): GuestForm => ({
   residence_country: "",
 });
 
-const fmtDate = (d: string, lang: Lang) =>
-  new Intl.DateTimeFormat(lang === "pt" ? "pt-PT" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(
-    new Date(d + "T00:00:00Z"),
-  );
+// Formatação própria (igual no servidor e no browser) para evitar erros de hidratação
+const MONTHS = {
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  pt: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
+};
+const fmtDate = (d: string, lang: Lang) => {
+  const [, m, day] = d.split("-").map(Number);
+  return `${day} ${MONTHS[lang][m - 1]}`;
+};
 
 export function CheckinForm(props: {
   token: string;
@@ -102,7 +107,9 @@ export function CheckinForm(props: {
 }) {
   const [lang, setLang] = useState<Lang>("en");
   const t = T[lang];
-  const countries = useMemo(() => countryOptions(lang === "pt" ? "pt-PT" : "en-GB"), [lang]);
+  // A lista de países é gerada só no browser: os nomes do Intl variam entre o Node e cada browser
+  const [countries, setCountries] = useState<{ code: string; name: string }[]>([]);
+  useEffect(() => setCountries(countryOptions(lang === "pt" ? "pt-PT" : "en-GB")), [lang]);
   const [guests, setGuests] = useState<GuestForm[]>(() =>
     Array.from({ length: Math.max(1, props.initialGuests) }, emptyGuest),
   );

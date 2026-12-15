@@ -4,6 +4,9 @@ import { createServerClient } from "@supabase/ssr";
 const PUBLIC_PREFIXES = ["/login", "/c/", "/api/cron"];
 
 export async function middleware(request: NextRequest) {
+  // Modo demonstração: sem Supabase não há sessão a verificar
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return NextResponse.next({ request });
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

@@ -1,8 +1,11 @@
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
+import { isDemo } from "@/lib/demo/mode";
+import { createDemoClient } from "@/lib/demo/client";
 
 /** Cliente Supabase para Server Components e Server Actions (sessão do utilizador). */
 export async function createClient() {
+  if (isDemo) return createDemoClient();
   const cookieStore = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,

@@ -23,7 +23,18 @@ Stack: **Next.js 15** (App Router, TypeScript, Tailwind) + **Supabase** (Postgre
 - **Valores da taxa turística.** Os valores em `supabase/migrations/0001_init.sql` são exemplos marcados `verified = false`. Confirma cada um no regulamento da câmara e atualiza a tabela `tourist_tax_rules`.
 - Avisos por WhatsApp/email, mensagens automáticas, guia do hóspede com IA, limpezas, faturação (fases seguintes do protótipo).
 
-## Como pôr a correr
+## Ver a app sem configurar nada (modo demonstração)
+
+Se não existir `.env.local`, a app arranca em **modo demonstração**: sem login, sem base de dados e com casas, reservas e hóspedes fictícios em memória. Tudo o que fizeres funciona (criar casas, reservas, fazer o check-in como hóspede), mas volta ao início quando reinicias o servidor.
+
+```bash
+npm install
+npm run dev
+```
+
+Abre http://localhost:3000. Para testar o check-in do hóspede, abre uma reserva, copia o link de check-in e abre-o noutra janela.
+
+## Como pôr a correr (com Supabase)
 
 1. **Supabase:** cria um projeto em [supabase.com](https://supabase.com). No *SQL Editor*, corre o conteúdo de `supabase/migrations/0001_init.sql`.
 2. **Variáveis de ambiente:** copia `.env.example` para `.env.local` e preenche com os valores de *Project Settings → API*.
