@@ -1,0 +1,47 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { syncFeed } from "@/lib/sync";
+import { addDays, todayISO } from "@/lib/dates";
+import type { IcalFeed } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+/**
+ * Tarefa agendada (Vercel Cron): sincroniza todos os calendários e apaga os
+ * dados de hóspedes com mais de um ano (prazo de conservação).
+ * Protegida pelo cabeçalho Authorization: Bearer <CRON_SECRET>.
+ */
+export async function GET(req: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  }
+
+  const supabase = createAdminClient();
+  const { data: feeds, error } = await supabase.from("ical_feeds").select("*");
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  const results = [];
+  for (const f of (feeds ?? []) as IcalFeed[]) results.push(await syncFeed(supabase, f));
+
+  // Conservação: dados dos hóspedes de reservas que terminaram há mais de 1 ano.
+  const cutoff = addDays(todayISO(), -365);
+  const { data: old } = await supabase.from("bookings").select("id").lt("check_out", cutoff);
+  let purged = 0;
+  if (old?.length) {
+    const { count } = await supabase
+      .from("guests")
+      .delete({ count: "exact" })
+      .in("booking_id", old.map((b) => b.id));
+    purged = count ?? 0;
+  }
+
+  return NextResponse.json({
+    feeds: results.length,
+    errors: results.filter((r) => r.error).length,
+    created: results.reduce((s, r) => s + r.created, 0),
+    cancelled: results.reduce((s, r) => s + r.cancelled, 0),
+    purgedGuests: purged,
+  });
+}

@@ -1,0 +1,64 @@
+"use server";
+
+import { z } from "zod";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { needsSiba } from "@/lib/countries";
+
+const iso2 = z.string().regex(/^[A-Z]{2}$/);
+const guestSchema = z.object({
+  full_name: z.string().trim().min(2).max(120),
+  nationality: iso2,
+  birth_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  document_type: z.enum(["passport", "id_card", "other"]),
+  document_number: z.string().trim().min(3).max(40),
+  document_country: iso2,
+  residence_country: iso2,
+});
+const payloadSchema = z.object({
+  guests: z.array(guestSchema).min(1).max(50),
+  consent: z.literal(true),
+});
+
+export type CheckinResult = { ok: true } | { ok: false; error: "invalid" | "closed" | "server" };
+
+export async function submitCheckin(token: string, payload: unknown): Promise<CheckinResult> {
+  const parsed = payloadSchema.safeParse(payload);
+  if (!parsed.success || !/^[a-f0-9]{36}$/.test(token)) return { ok: false, error: "invalid" };
+
+  const supabase = createAdminClient();
+  const { data: booking } = await supabase
+    .from("bookings")
+    .select("id, status, num_guests, checkin_completed_at, property:properties(max_guests)")
+    .eq("checkin_token", token)
+    .single();
+  if (!booking || booking.status !== "confirmed" || booking.checkin_completed_at) return { ok: false, error: "closed" };
+
+  const prop = (Array.isArray(booking.property) ? booking.property[0] : booking.property) as { max_guests: number } | null;
+  if (prop && parsed.data.guests.length > prop.max_guests) return { ok: false, error: "invalid" };
+
+  const today = new Date().toISOString().slice(0, 10);
+  if (parsed.data.guests.some((g) => g.birth_date > today)) return { ok: false, error: "invalid" };
+
+  const consentAt = new Date().toISOString();
+  const { data: inserted, error } = await supabase
+    .from("guests")
+    .insert(parsed.data.guests.map((g) => ({ ...g, booking_id: booking.id, consent_at: consentAt })))
+    .select("id, nationality");
+  if (error || !inserted) return { ok: false, error: "server" };
+
+  const bulletins = inserted.filter((g) => needsSiba(g.nationality)).map((g) => ({ guest_id: g.id }));
+  if (bulletins.length) {
+    const { error: bErr } = await supabase.from("siba_bulletins").insert(bulletins);
+    if (bErr) return { ok: false, error: "server" };
+  }
+
+  await supabase
+    .from("bookings")
+    .update({
+      checkin_completed_at: consentAt,
+      num_guests: Math.max(booking.num_guests ?? 0, parsed.data.guests.length),
+    })
+    .eq("id", booking.id);
+
+  return { ok: true };
+}
