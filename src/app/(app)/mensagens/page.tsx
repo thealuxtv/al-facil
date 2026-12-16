@@ -16,11 +16,13 @@ function kindLabel(kind: string) {
   return kind;
 }
 
+const CHANNEL = { email: "Email", whatsapp: "WhatsApp", manual: "Copiada" } as const;
+
 export default async function MensagensPage() {
   const supabase = await createClient();
   const [{ data: rows }, { data: history }] = await Promise.all([
     supabase.from("message_templates").select("kind, enabled, body_pt, body_en"),
-    supabase.from("messages").select("id, kind, recipient, subject, status, error, created_at").order("created_at", { ascending: false }).limit(30),
+    supabase.from("messages").select("id, kind, channel, recipient, subject, status, error, created_at").order("created_at", { ascending: false }).limit(30),
   ]);
   const custom = new Map((rows ?? []).map((r) => [r.kind as MessageKind, r]));
   const templates: TemplateData[] = MESSAGE_KINDS.map((k) => {
@@ -32,14 +34,20 @@ export default async function MensagensPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Em português para hóspedes portugueses e brasileiros, em inglês para os restantes" title="Mensagens automáticas" />
+      <PageHeader eyebrow="Escreves uma vez. Cada mensagem fica pronta no dia certo, com os dados de cada hóspede." title="Mensagens aos hóspedes" />
 
-      {!isEmailConfigured() && (
-        <p className="rounded-xl border border-[#f3d9a6] bg-[#fff6e5] px-5 py-3 text-sm text-[#6b3f00]">
-          O envio de email ainda não está configurado, por isso as mensagens automáticas ficam registadas mas não são enviadas.{" "}
-          <Link href="/definicoes" className="font-semibold underline">Ver como configurar</Link>.
+      <div className="rounded-xl border border-[#c9d6f5] bg-brand-soft px-5 py-4 text-sm leading-relaxed text-[#1e3a8a]">
+        <p>
+          No dia de cada mensagem, ela aparece no <Link href="/painel" className="font-medium underline">painel</Link> já preenchida.
+          Carregas em <strong className="font-medium">Enviar no WhatsApp</strong>, o WhatsApp abre na conversa com o hóspede e só tens de confirmar.
+          Vai em português para hóspedes portugueses e brasileiros e em inglês para os restantes.
         </p>
-      )}
+        <p className="mt-1.5">
+          {isEmailConfigured()
+            ? "Se o hóspede deixou email no check-in, a mensagem sai sozinha por email de manhã e já não aparece para enviar."
+            : <>Quando configurares o email, as mensagens dos hóspedes que deixaram email passam a sair sozinhas. <Link href="/definicoes" className="font-medium underline">Ver como configurar</Link>.</>}
+        </p>
+      </div>
 
       <TemplateEditor templates={templates} />
 
@@ -55,7 +63,9 @@ export default async function MensagensPage() {
                 <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
                   <span className="min-w-0">
                     <span className="font-medium">{kindLabel(m.kind)}</span>
-                    <span className="text-muted"> · {m.recipient} · {new Date(m.created_at).toLocaleString("pt-PT")}</span>
+                    <span className="block text-[13px] text-muted">
+                      {CHANNEL[(m.channel ?? "email") as keyof typeof CHANNEL]} para {m.recipient}, {new Date(m.created_at).toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" })}
+                    </span>
                     {m.error && m.status === "error" && <span className="block text-xs text-red-700">{m.error}</span>}
                   </span>
                   <Chip tone={tone}>{label}</Chip>

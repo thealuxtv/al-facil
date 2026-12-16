@@ -24,6 +24,11 @@ async function databaseStatus(): Promise<DbStatus> {
     if (error.code === "42501") return { ok: false, kind: "permission", detail, file: "0002_grants.sql" };
     return { ok: false, kind: "other", detail, file };
   }
+  // Colunas novas (migrações que só acrescentam colunas)
+  const { error: colErr } = await supabase.from("bookings").select("guest_phone").limit(1);
+  if (colErr && (colErr.code === "42703" || colErr.code === "PGRST204")) {
+    return { ok: false, kind: "missing", detail: `${colErr.code}: ${colErr.message}`, file: "0007_whatsapp.sql" };
+  }
   return { ok: true };
 }
 

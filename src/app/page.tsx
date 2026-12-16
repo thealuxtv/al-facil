@@ -82,7 +82,7 @@ const PLANS = [
     unit: "por mês",
     who: "Até 3 casas",
     featured: true,
-    items: ["Tudo o que tem o Básico", "Guia do hóspede com IA em 4 línguas", "Mensagens automáticas aos hóspedes", "Avisos por WhatsApp (em breve)"],
+    items: ["Tudo o que tem o Básico", "Guia do hóspede com IA em 4 línguas", "Mensagens aos hóspedes pelo WhatsApp, num clique", "Avisos para ti por WhatsApp (em breve)"],
   },
   {
     name: "Pro",

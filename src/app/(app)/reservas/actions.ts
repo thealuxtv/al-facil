@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { normalizePhone } from "@/lib/whatsapp";
+import { KIND_INFO, MESSAGE_KINDS, type MessageKind } from "@/lib/messages";
 
 export async function updateNumGuests(formData: FormData) {
   const id = String(formData.get("booking_id"));
@@ -77,4 +79,42 @@ export async function deleteManualBooking(formData: FormData) {
   await supabase.from("bookings").delete().eq("id", id).eq("source", "manual");
   revalidatePath("/painel");
   redirect("/painel");
+}
+
+/** Guarda o telemóvel do hóspede principal (colado da app do Airbnb ou do Booking). */
+export async function setGuestPhone(_: { error?: string; ok?: boolean }, formData: FormData): Promise<{ error?: string; ok?: boolean }> {
+  const id = String(formData.get("booking_id"));
+  const raw = String(formData.get("guest_phone") ?? "").trim();
+  const phone = raw ? normalizePhone(raw) : null;
+  if (raw && !phone) return { error: "Número inválido. Usa o formato +351 912 345 678." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("bookings").update({ guest_phone: phone ? "+" + phone : null }).eq("id", id);
+  if (error) return { error: "Não foi possível guardar. Tenta de novo." };
+  revalidatePath(`/reservas/${id}`);
+  revalidatePath("/painel");
+  return { ok: true };
+}
+
+/** Regista no histórico uma mensagem enviada pelo WhatsApp do anfitrião (ou copiada). */
+export async function logGuestMessage(input: { bookingId: string; kind: string; channel: "whatsapp" | "manual" }) {
+  if (!MESSAGE_KINDS.includes(input.kind as MessageKind)) return;
+  const supabase = await createClient();
+  const [{ data: { user } }, { data: b }] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase.from("bookings").select("id, guest_phone, property:properties(name)").eq("id", input.bookingId).maybeSingle(),
+  ]);
+  if (!user || !b) return;
+  const property = (Array.isArray(b.property) ? b.property[0] : b.property) as { name: string } | null;
+  await supabase.from("messages").insert({
+    owner_id: user.id,
+    booking_id: b.id,
+    kind: input.kind,
+    channel: input.channel,
+    recipient: input.channel === "whatsapp" && b.guest_phone ? b.guest_phone : "conversa da plataforma",
+    subject: `${KIND_INFO[input.kind as MessageKind].title} (${property?.name ?? "reserva"})`,
+    status: "sent",
+  });
+  revalidatePath(`/reservas/${b.id}`);
+  revalidatePath("/painel");
+  revalidatePath("/mensagens");
 }

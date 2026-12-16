@@ -38,6 +38,7 @@ export type Booking = {
   source: "airbnb" | "booking" | "other" | "manual";
   external_uid: string | null;
   guest_name: string | null;
+  guest_phone: string | null;
   check_in: string;
   check_out: string;
   num_guests: number | null;

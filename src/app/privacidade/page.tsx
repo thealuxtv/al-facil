@@ -53,7 +53,7 @@ export default function PrivacidadePage() {
         <li>Nome completo, data de nascimento e nacionalidade;</li>
         <li>Tipo, número e país emissor do documento de identificação;</li>
         <li>País de residência;</li>
-        <li>Email do hóspede principal, se o indicar (é opcional).</li>
+        <li>Email e telemóvel do hóspede principal, se os indicar (são opcionais). O telemóvel também pode ser introduzido pelo anfitrião a partir da reserva na plataforma.</li>
       </ul>
       <p>Não guardamos fotografias nem cópias de documentos.</p>
       <h3>Para quê</h3>
@@ -63,11 +63,12 @@ export default function PrivacidadePage() {
           SIBA (artigos 15.º e 16.º da Lei n.º 23/2007, de 4 de julho);
         </li>
         <li>Calcular a taxa turística municipal, que pode depender da idade e do número de noites;</li>
-        <li>Enviar ao hóspede as informações de chegada e o guia da casa, se tiver indicado o email.</li>
+        <li>Enviar ao hóspede as informações de chegada e o guia da casa, por email ou pelo WhatsApp do próprio anfitrião. As mensagens de WhatsApp saem do telemóvel do anfitrião e não passam pelos nossos servidores.</li>
       </ul>
       <p>
-        O fundamento é o cumprimento de uma obrigação legal do anfitrião e, no caso do email, o consentimento do
-        hóspede, que o pode retirar a qualquer momento junto do anfitrião.
+        O fundamento é o cumprimento de uma obrigação legal do anfitrião e, no caso do email e do telemóvel, o
+        consentimento do hóspede ou o interesse legítimo do anfitrião em comunicar sobre a estadia. O hóspede pode
+        pedir a qualquer momento ao anfitrião que deixe de o contactar.
       </p>
       <h3>Durante quanto tempo</h3>
       <p>

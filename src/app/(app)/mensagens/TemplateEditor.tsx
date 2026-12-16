@@ -55,7 +55,7 @@ function Editor({ t }: { t: TemplateData }) {
         {info.auto && (
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="enabled" defaultChecked={t.enabled} className="h-4 w-4 accent-brand" />
-            Enviar automaticamente por email (quando o hóspede deixou o email no check-in)
+            Ativa: aparece no painel no dia certo, pronta a enviar
           </label>
         )}
         {!info.auto && <input type="hidden" name="enabled" value="on" />}
@@ -90,9 +90,9 @@ export function TemplateEditor({ templates }: { templates: TemplateData[] }) {
               className={`flex items-center justify-between gap-3 rounded-lg p-3 text-left ${current === k ? "bg-brand-soft" : "hover:bg-canvas"}`}>
               <span className="flex flex-col gap-0.5">
                 <span className="text-sm font-semibold">{info.title}</span>
-                <span className="text-xs text-muted">{info.auto ? "Automática" : "Para copiar"}</span>
+                <span className="text-xs text-muted">{info.when}</span>
               </span>
-              <span className={`chip ${on ? "bg-[#ddf3e4] text-[#17603a]" : "bg-[#eef1f6] text-[#4a5468]"}`}>{on ? "Ativa" : "Desligada"}</span>
+              <span className="chip" style={{ color: on ? "#17603a" : "#5b6478", ["--dot" as string]: on ? "#1f8a55" : "#a3acbd" }}>{on ? "Ativa" : "Desligada"}</span>
             </button>
           );
         })}

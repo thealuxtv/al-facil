@@ -24,6 +24,8 @@ const T = {
     residence: "Country of residence",
     email: "Email (optional)",
     emailHint: "We'll send you arrival details and the house guide.",
+    phone: "Mobile number for WhatsApp (optional)",
+    phoneHint: "Your host can send you arrival details here. Include the country code.",
     choose: "Choose…",
     add: "+ Add another guest",
     remove: "Remove",
@@ -55,6 +57,8 @@ const T = {
     residence: "País de residência",
     email: "Email (opcional)",
     emailHint: "Enviamos as informações de chegada e o guia da casa.",
+    phone: "Telemóvel para WhatsApp (opcional)",
+    phoneHint: "O anfitrião pode enviar-lhe aqui as informações de chegada.",
     choose: "Escolher…",
     add: "+ Adicionar hóspede",
     remove: "Remover",
@@ -80,6 +84,7 @@ type GuestForm = {
   document_country: string;
   residence_country: string;
   email: string;
+  phone: string;
 };
 
 const emptyGuest = (): GuestForm => ({
@@ -91,6 +96,7 @@ const emptyGuest = (): GuestForm => ({
   document_country: "",
   residence_country: "",
   email: "",
+  phone: "",
 });
 
 // Formatação própria (igual no servidor e no browser) para evitar erros de hidratação
@@ -273,6 +279,14 @@ export function CheckinForm(props: {
                 <input id="email-0" type="email" className="input" value={g.email} autoComplete="email"
                   onChange={(e) => update(0, "email", e.target.value)} />
                 <span className="text-xs text-muted">{t.emailHint}</span>
+              </div>
+            )}
+            {i === 0 && (
+              <div className={field}>
+                <label className="label" htmlFor="phone-0">{t.phone}</label>
+                <input id="phone-0" type="tel" inputMode="tel" className="input" value={g.phone} autoComplete="tel"
+                  placeholder="+44 7700 900123" onChange={(e) => update(0, "phone", e.target.value)} />
+                <span className="text-xs text-muted">{t.phoneHint}</span>
               </div>
             )}
           </fieldset>

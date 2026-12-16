@@ -3,11 +3,11 @@ export type MessageKind = (typeof MESSAGE_KINDS)[number];
 export type MsgLang = "pt" | "en";
 
 export const KIND_INFO: Record<MessageKind, { title: string; when: string; auto: boolean }> = {
-  confirmacao: { title: "Confirmação e check-in", when: "Para copiar e enviar pela plataforma logo após a reserva", auto: false },
-  chegada: { title: "Instruções de chegada", when: "Email automático 2 dias antes da entrada", auto: true },
-  boasvindas: { title: "Boas-vindas", when: "Email automático no dia da entrada", auto: true },
-  saida: { title: "Lembrete de saída", when: "Email automático na véspera da saída", auto: true },
-  avaliacao: { title: "Pedido de avaliação", when: "Email automático no dia a seguir à saída", auto: true },
+  confirmacao: { title: "Confirmação e check-in", when: "Logo após a reserva, com o link de check-in", auto: false },
+  chegada: { title: "Instruções de chegada", when: "2 dias antes da entrada", auto: true },
+  boasvindas: { title: "Boas-vindas", when: "No dia da entrada", auto: true },
+  saida: { title: "Lembrete de saída", when: "Na véspera da saída", auto: true },
+  avaliacao: { title: "Pedido de avaliação", when: "No dia a seguir à saída", auto: true },
 };
 
 export const DEFAULT_TEMPLATES: Record<MessageKind, Record<MsgLang, string>> = {
@@ -20,8 +20,8 @@ export const DEFAULT_TEMPLATES: Record<MessageKind, Record<MsgLang, string>> = {
     en: "Hi {nome},\n\nOnly 2 days to go! Check-in at {casa} is from {hora_entrada}. The house guide has access details, Wi-Fi and our tips:\n{link_guia}\n\nSafe travels!",
   },
   boasvindas: {
-    pt: "Bem-vindo(a) à {casa}, {nome}!\n\nSe precisar de alguma coisa, responda a este email. Boa estadia!\n{link_guia}",
-    en: "Welcome to {casa}, {nome}!\n\nIf you need anything, just reply to this email. Enjoy your stay!\n{link_guia}",
+    pt: "Bem-vindo(a) à {casa}, {nome}!\n\nSe precisar de alguma coisa, é só responder a esta mensagem. Boa estadia!\n{link_guia}",
+    en: "Welcome to {casa}, {nome}!\n\nIf you need anything, just reply to this message. Enjoy your stay!\n{link_guia}",
   },
   saida: {
     pt: "Olá {nome},\n\nAmanhã é o dia da saída, até às {hora_saida}. Por favor deixe a chave no sítio combinado. Obrigado pela estadia!",

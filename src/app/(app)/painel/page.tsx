@@ -4,8 +4,13 @@ import { bookingTax, checkinState, loadBookings, sibaState } from "@/lib/queries
 import { addDays, formatEuro, shortDate, todayISO } from "@/lib/dates";
 import { ensureCleanings } from "@/lib/cleanings";
 import { Chip, Empty, PageHeader, Stat } from "@/components/ui";
+import { SendMessage } from "@/components/SendMessage";
+import { loadTodayMessages } from "@/lib/today-messages";
+import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
+
+const SOURCE_LABEL: Record<string, string> = { airbnb: "Airbnb", booking: "Booking", manual: "manual", other: "" };
 
 export default async function PainelPage() {
   const supabase = await createClient();
@@ -13,11 +18,12 @@ export default async function PainelPage() {
   const monthStart = today.slice(0, 8) + "01";
 
   await ensureCleanings(supabase);
-  const [upcoming, thisMonth, { count: propertyCount }, { data: cleaningsToday }] = await Promise.all([
+  const [upcoming, thisMonth, { count: propertyCount }, { data: cleaningsToday }, todayMessages] = await Promise.all([
     loadBookings(supabase, { checkOutFrom: today, checkInTo: addDays(today, 30) }),
     loadBookings(supabase, { checkInFrom: monthStart, checkInTo: addDays(monthStart, 31) }),
     supabase.from("properties").select("id", { count: "exact", head: true }),
     supabase.from("cleanings").select("id, status, property:properties(name), cleaner:cleaners(name)").eq("date", today),
+    siteUrl().then((base) => loadTodayMessages(supabase, base)),
   ]);
   const arrivals = upcoming.filter((b) => b.check_in === today);
   const departures = upcoming.filter((b) => b.check_out === today);
@@ -70,6 +76,31 @@ export default async function PainelPage() {
         <Stat label="Casas ativas" value={propertyCount} />
       </section>
 
+      {todayMessages.length > 0 && (
+        <section className="card overflow-hidden">
+          <div className="flex items-baseline justify-between gap-3 border-b border-line px-5 py-4">
+            <h2 className="text-[17px] font-semibold">Mensagens para enviar hoje</h2>
+            <Link href="/mensagens" className="text-[13px] text-brand hover:underline">Editar textos</Link>
+          </div>
+          <ul className="divide-y divide-[#eef1f6]">
+            {todayMessages.map(({ booking: b, message: m, phone, lang }) => (
+              <li key={b.id + m.kind} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium">{m.title}</p>
+                  <p className="text-[13px] text-muted">
+                    <Link href={`/reservas/${b.id}`} className="hover:underline">
+                      {b.guests[0]?.full_name ?? b.guest_name ?? "Reserva " + SOURCE_LABEL[b.source]}, {b.property.name}
+                    </Link>
+                    {!phone && " (sem telemóvel)"}
+                  </p>
+                </div>
+                <SendMessage bookingId={b.id} kind={m.kind} phone={phone} text={m.text[lang]} size="sm" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="flex flex-wrap items-start gap-6">
       <section className="card min-w-0 flex-[999_1_720px] overflow-hidden">
         <div className="flex items-baseline justify-between border-b border-line px-5 py-4">
@@ -100,7 +131,7 @@ export default async function PainelPage() {
                     <tr key={b.id}>
                       <td className="whitespace-nowrap px-5 py-3 font-medium">
                         <Link href={`/reservas/${b.id}`} className="hover:underline">
-                          {b.guests[0]?.full_name ?? b.guest_name ?? "Reserva " + b.source}
+                          {b.guests[0]?.full_name ?? b.guest_name ?? "Reserva " + SOURCE_LABEL[b.source]}
                           {b.num_guests ? <span className="font-normal text-muted"> ({b.num_guests})</span> : null}
                         </Link>
                       </td>

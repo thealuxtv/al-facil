@@ -39,8 +39,9 @@ export async function sendOnce(
   admin: SupabaseClient,
   m: { owner_id: string; booking_id: string | null; kind: string; recipient: string; subject: string; body: string; replyTo?: string | null },
 ) {
-  let q = admin.from("messages").select("id").eq("owner_id", m.owner_id).eq("kind", m.kind).eq("recipient", m.recipient).eq("status", "sent");
-  if (m.booking_id) q = q.eq("booking_id", m.booking_id);
+  // Numa reserva, cada mensagem só sai uma vez, seja por email ou pelo WhatsApp do anfitrião
+  let q = admin.from("messages").select("id").eq("owner_id", m.owner_id).eq("kind", m.kind).eq("status", "sent");
+  q = m.booking_id ? q.eq("booking_id", m.booking_id) : q.eq("recipient", m.recipient);
   const { data: already } = await q.limit(1);
   if (already?.length) return;
   const res = await sendEmail(m.recipient, m.subject, m.body, m.replyTo);

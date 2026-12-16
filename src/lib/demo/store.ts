@@ -32,7 +32,7 @@ function seed(): DemoDb {
   ];
   const booking = (id: string, property_id: string, source: string, inOff: number, outOff: number, num: number | null, done: boolean, guest_name: string | null = null, amount: number | null = null) => ({
     total_amount: amount, platform_fee: amount === null ? null : Math.round(amount * (source === "booking" ? 15 : 3)) / 100,
-    id, property_id, feed_id: null, source, external_uid: null, guest_name,
+    id, property_id, feed_id: null, source, external_uid: null, guest_name, guest_phone: null as string | null,
     check_in: day(inOff), check_out: day(outOff), num_guests: num, status: "confirmed",
     checkin_token: hex(36), checkin_completed_at: done ? now() : null, created_at: now(),
   });
@@ -45,6 +45,9 @@ function seed(): DemoDb {
     booking("bk-6", "prop-ribeira", "airbnb", -40, -35, 2, true, null, 410),
     booking("bk-7", "prop-rio", "booking", -75, -68, 4, true, null, 820),
   ];
+  bookings[0].guest_phone = "+44 7700 900123";
+  bookings[1].guest_phone = "+33 6 12 34 56 78";
+  bookings[2].guest_phone = "912 345 678";
   const guest = (id: string, booking_id: string, full_name: string, nat: string, birth: string) => ({
     id, booking_id, full_name, nationality: nat, birth_date: birth, document_type: nat === "PT" ? "id_card" : "passport",
     document_number: hex(9).toUpperCase(), document_country: nat, residence_country: nat, tax_exempt: false, consent_at: now(), created_at: now(),
@@ -107,10 +110,10 @@ export function withDefaults(table: string, row: Record<string, unknown>): Row {
     expenses: { description: null },
     owner_settings: { owner_id: "demo", notify_email: null, notify_checkin: true, daily_digest: true },
     message_templates: { owner_id: "demo", enabled: true },
-    messages: { error: null },
+    messages: { error: null, channel: "email" },
     guides: { published: false, public_token: hex(24), content: null, generated_by: null },
     ical_feeds: { last_synced_at: null, last_error: null },
-    bookings: { feed_id: null, source: "manual", external_uid: null, guest_name: null, num_guests: null, status: "confirmed", checkin_token: hex(36), checkin_completed_at: null, total_amount: null, platform_fee: null },
+    bookings: { feed_id: null, source: "manual", external_uid: null, guest_name: null, guest_phone: null, num_guests: null, status: "confirmed", checkin_token: hex(36), checkin_completed_at: null, total_amount: null, platform_fee: null },
     guests: { tax_exempt: false },
     siba_bulletins: { status: "pending", exported_at: null, sent_at: null, error: null },
   };
