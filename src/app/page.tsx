@@ -89,7 +89,9 @@ const PLANS = [
     price: "6 €",
     unit: "por casa, por mês",
     who: "4 casas ou mais",
-    items: ["Tudo o que tem o Plus", "Sem limite de casas", "Relatórios por casa e por ano"],
+    soft: true,
+    note: "Com 4 casas, ficas a pagar 24 € por mês.",
+    items: ["Tudo o que tem o Plus", "Sem limite de casas", "Relatórios por casa e por ano", "Ajuda na configuração das casas", "Resposta prioritária por email"],
   },
 ];
 
@@ -290,7 +292,7 @@ export default function LandingPage() {
             <div className="mt-12 grid gap-5 md:grid-cols-3">
               {PLANS.map((p) => (
                 <div key={p.name}
-                  className={`relative flex flex-col rounded-2xl p-7 ${p.featured ? "bg-brand text-white" : "border border-line bg-white"}`}
+                  className={`relative flex flex-col rounded-2xl p-7 ${p.featured ? "bg-brand text-white" : p.soft ? "border border-[#c9d6f5] bg-brand-soft" : "border border-line bg-white"}`}
                   style={p.featured ? { backgroundImage: AZULEJO } : undefined}>
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="text-[19px] font-semibold">{p.name}</h3>
@@ -300,7 +302,8 @@ export default function LandingPage() {
                     <span className="text-[44px] font-bold tracking-[-0.03em]">{p.price}</span>
                     <span className={`ml-1.5 text-[15px] ${p.featured ? "text-[#c9d6f5]" : "text-muted"}`}>{p.unit}</span>
                   </p>
-                  <ul className={`mt-6 flex flex-1 flex-col gap-2.5 border-t pt-6 text-[15px] ${p.featured ? "border-white/20" : "border-line"}`}>
+                  {"note" in p && <p className="mt-1 text-[14px] text-muted">{p.note}</p>}
+                  <ul className={`mt-6 flex flex-1 flex-col gap-2.5 border-t pt-6 text-[15px] ${p.featured ? "border-white/20" : p.soft ? "border-[#c9d6f5]" : "border-line"}`}>
                     {p.items.map((it) => (
                       <li key={it} className="flex gap-2.5">
                         <Check size={17} strokeWidth={2.2} className={`mt-[3px] shrink-0 ${p.featured ? "text-[#9fd8b9]" : "text-brand"}`} aria-hidden="true" />
