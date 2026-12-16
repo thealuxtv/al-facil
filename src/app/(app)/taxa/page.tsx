@@ -47,7 +47,7 @@ export default async function TaxaPage({ searchParams }: { searchParams: Promise
     <>
       <PageHeader
         eyebrow="Declaração mensal por município"
-        title={`Taxa turística · ${label}`}
+        title={`Taxa turística de ${label}`}
         actions={
           <>
             <Link href={`/taxa?mes=${shiftMonth(month, -1)}`} className="btn-secondary">← Mês anterior</Link>
@@ -61,9 +61,9 @@ export default async function TaxaPage({ searchParams }: { searchParams: Promise
         {rows.length === 0 ? (
           <Empty>Sem reservas com taxa turística neste mês.</Empty>
         ) : (
-          <div className="overflow-x-auto border-t border-[#ecedea]">
+          <div className="overflow-x-auto border-t border-[#eef1f6]">
             <table className="w-full min-w-[600px] text-sm">
-              <thead className="bg-[#fafaf8] text-left text-xs text-muted">
+              <thead className="bg-[#f8fafc] text-left text-xs text-muted">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Município</th>
                   <th className="px-5 py-3 font-semibold">Reservas</th>
@@ -72,7 +72,7 @@ export default async function TaxaPage({ searchParams }: { searchParams: Promise
                   <th className="px-5 py-3 font-semibold">Total</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ecedea]">
+              <tbody className="divide-y divide-[#eef1f6]">
                 {rows.map((r) => (
                   <tr key={r.municipality}>
                     <td className="px-5 py-3 font-medium">{r.municipality}</td>
@@ -85,7 +85,7 @@ export default async function TaxaPage({ searchParams }: { searchParams: Promise
                   </tr>
                 ))}
               </tbody>
-              <tfoot className="border-t border-[#d9dbd7] bg-[#fafaf8]">
+              <tfoot className="border-t border-[#d5dbe6] bg-[#f8fafc]">
                 <tr>
                   <td className="px-5 py-3 font-bold" colSpan={4}>Total</td>
                   <td className="whitespace-nowrap px-5 py-3 font-bold">{formatEuro(total)}</td>
@@ -99,7 +99,7 @@ export default async function TaxaPage({ searchParams }: { searchParams: Promise
       {bookings.length > 0 && (
         <section className="card overflow-hidden">
           <h2 className="px-5 py-4 text-[17px] font-semibold">Reservas do mês</h2>
-          <ul className="divide-y divide-[#ecedea] border-t border-[#ecedea] text-sm">
+          <ul className="divide-y divide-[#eef1f6] border-t border-[#eef1f6] text-sm">
             {bookings.map((b) => {
               const tax = bookingTax(b)!;
               return (

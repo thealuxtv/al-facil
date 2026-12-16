@@ -49,7 +49,7 @@ export default async function RelatoriosPage({ searchParams }: { searchParams: P
     <>
       <PageHeader
         eyebrow="Receita, custos e ocupação"
-        title={`Relatórios · ${year}`}
+        title={`Relatórios de ${year}`}
         actions={
           <>
             <Link href={`/relatorios?ano=${year - 1}`} className="btn-secondary">← {year - 1}</Link>
@@ -64,7 +64,7 @@ export default async function RelatoriosPage({ searchParams }: { searchParams: P
         </p>
       )}
 
-      <section className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-4">
+      <section className="stat-strip">
         <Stat label="Receita" value={formatEuro(t.revenue)} />
         <Stat label="Lucro depois de custos" value={formatEuro(t.profit)} />
         <Stat label="Comissões das plataformas" value={formatEuro(t.fees)} />
@@ -86,9 +86,9 @@ export default async function RelatoriosPage({ searchParams }: { searchParams: P
 
       <section className="card overflow-hidden">
         <h2 className="px-5 py-4 text-[17px] font-semibold">Por mês</h2>
-        <div className="overflow-x-auto border-t border-[#ecedea]">
+        <div className="overflow-x-auto border-t border-[#eef1f6]">
           <table className="w-full min-w-[760px] text-sm">
-            <thead className="bg-[#fafaf8] text-left text-xs text-muted">
+            <thead className="bg-[#f8fafc] text-left text-xs text-muted">
               <tr>
                 <th className="px-5 py-3 font-semibold">Mês</th>
                 <th className="px-5 py-3 font-semibold">Receita</th>
@@ -99,7 +99,7 @@ export default async function RelatoriosPage({ searchParams }: { searchParams: P
                 <th className="px-5 py-3 font-semibold">Ocupação</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ecedea]">
+            <tbody className="divide-y divide-[#eef1f6]">
               {rows.map((r) => (
                 <tr key={r.month}>
                   <td className="px-5 py-2.5 font-medium capitalize">{MONTHS[r.month - 1]}</td>
@@ -112,7 +112,7 @@ export default async function RelatoriosPage({ searchParams }: { searchParams: P
                 </tr>
               ))}
             </tbody>
-            <tfoot className="border-t border-[#d9dbd7] bg-[#fafaf8] font-bold">
+            <tfoot className="border-t border-[#d5dbe6] bg-[#f8fafc] font-bold">
               <tr>
                 <td className="px-5 py-3">Total</td>
                 <td className="px-5 py-3">{formatEuro(t.revenue)}</td>
@@ -130,9 +130,9 @@ export default async function RelatoriosPage({ searchParams }: { searchParams: P
       {perProperty.length > 1 && (
         <section className="card overflow-hidden">
           <h2 className="px-5 py-4 text-[17px] font-semibold">Por casa</h2>
-          <div className="overflow-x-auto border-t border-[#ecedea]">
+          <div className="overflow-x-auto border-t border-[#eef1f6]">
             <table className="w-full min-w-[640px] text-sm">
-              <thead className="bg-[#fafaf8] text-left text-xs text-muted">
+              <thead className="bg-[#f8fafc] text-left text-xs text-muted">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Casa</th>
                   <th className="px-5 py-3 font-semibold">Receita</th>
@@ -141,7 +141,7 @@ export default async function RelatoriosPage({ searchParams }: { searchParams: P
                   <th className="px-5 py-3 font-semibold">Ocupação</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ecedea]">
+              <tbody className="divide-y divide-[#eef1f6]">
                 {perProperty.map((p) => (
                   <tr key={p.id}>
                     <td className="px-5 py-3 font-medium">{p.name}</td>
@@ -163,12 +163,12 @@ export default async function RelatoriosPage({ searchParams }: { searchParams: P
         {ex.length === 0 ? (
           <Empty>Sem despesas registadas em {year}.</Empty>
         ) : (
-          <ul className="divide-y divide-[#ecedea] border-t border-[#ecedea] text-sm">
+          <ul className="divide-y divide-[#eef1f6] border-t border-[#eef1f6] text-sm">
             {ex.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <span>
-                  <span className="font-medium">{shortDate(e.date)}</span> · {propName.get(e.property_id)} · {CATEGORIES[e.category]}
-                  {e.description ? ` · ${e.description}` : ""}
+                  <span className="font-medium">{shortDate(e.date)}</span> {propName.get(e.property_id)}, <span className="text-muted">{CATEGORIES[e.category]}</span>
+                  {e.description ? <span className="text-muted">: {e.description}</span> : null}
                 </span>
                 <span className="flex items-center gap-4">
                   <span className="font-semibold">{formatEuro(Math.round(Number(e.amount) * 100))}</span>

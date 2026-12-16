@@ -93,7 +93,7 @@ export default async function ReservaPage({ params }: { params: Promise<{ id: st
             },
           ].map((st) => (
             <li key={st.label} className="flex flex-col gap-2">
-              <div className={`h-1 rounded ${st.tone === "green" ? "bg-[#1f8a55]" : st.tone === "amber" ? "bg-[#d99a2b]" : st.tone === "blue" ? "bg-[#4a78c2]" : "bg-[#d9dbd7]"}`} />
+              <div className={`h-1 rounded ${st.tone === "green" ? "bg-[#1f8a55]" : st.tone === "amber" ? "bg-[#d99a2b]" : st.tone === "blue" ? "bg-[#4a78c2]" : "bg-[#d5dbe6]"}`} />
               <span className="text-[13px] font-semibold">{st.label}</span>
               <span className={`text-xs ${st.tone === "amber" ? "text-[#7a4a06]" : "text-muted"}`}>{st.detail}</span>
             </li>
@@ -110,9 +110,9 @@ export default async function ReservaPage({ params }: { params: Promise<{ id: st
           {b.guests.length === 0 ? (
             <Empty>O hóspede ainda não preencheu o check-in online.</Empty>
           ) : (
-            <div className="overflow-x-auto border-t border-[#ecedea]">
+            <div className="overflow-x-auto border-t border-[#eef1f6]">
               <table className="w-full min-w-[560px] text-sm">
-                <thead className="bg-[#fafaf8] text-left text-xs text-muted">
+                <thead className="bg-[#f8fafc] text-left text-xs text-muted">
                   <tr>
                     <th className="px-5 py-3 font-semibold">Nome</th>
                     <th className="px-5 py-3 font-semibold">Nacionalidade</th>
@@ -120,7 +120,7 @@ export default async function ReservaPage({ params }: { params: Promise<{ id: st
                     <th className="px-5 py-3 font-semibold">Boletim SIBA</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ecedea]">
+                <tbody className="divide-y divide-[#eef1f6]">
                   {b.guests.map((g) => (
                     <tr key={g.id}>
                       <td className="px-5 py-3 font-medium">{g.full_name}</td>
@@ -140,7 +140,7 @@ export default async function ReservaPage({ params }: { params: Promise<{ id: st
             </div>
           )}
           {pendingForeign.length > 0 && (
-            <form action={markSibaSent} className="flex flex-wrap items-center justify-between gap-3 border-t border-[#ecedea] px-5 py-4">
+            <form action={markSibaSent} className="flex flex-wrap items-center justify-between gap-3 border-t border-[#eef1f6] px-5 py-4">
               <p className="text-[13px] text-muted">Depois de comunicares no portal SIBA, marca os boletins como enviados.</p>
               <input type="hidden" name="booking_id" value={b.id} />
               {pendingForeign.map((g) => <input key={g.id} type="hidden" name="guest_id" value={g.id} />)}
@@ -178,7 +178,7 @@ export default async function ReservaPage({ params }: { params: Promise<{ id: st
                   <span className="text-right">{tax.taxableGuests} × {tax.taxableNights} noites × {Number(b.property.tax_rule.amount_per_night).toFixed(2)} €</span>
                 </div>
                 {tax.exemptGuests > 0 && <div className="flex justify-between"><span className="text-muted">Isentos</span><span>{tax.exemptGuests}</span></div>}
-                <div className="my-1 h-px bg-[#ecedea]" />
+                <div className="my-1 h-px bg-[#eef1f6]" />
                 <div className="flex justify-between text-[15px] font-bold"><span>Total</span><span>{formatEuro(tax.totalCents)}</span></div>
                 {tax.estimated && <p className="text-xs text-muted">Valor estimado até todos os hóspedes preencherem o check-in.</p>}
               </>

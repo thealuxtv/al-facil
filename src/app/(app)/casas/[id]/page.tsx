@@ -33,7 +33,7 @@ export default async function CasaPage({ params }: { params: Promise<{ id: strin
   return (
     <>
       <PageHeader
-        eyebrow={`${property.municipality} · RNAL ${property.rnal || "—"}`}
+        eyebrow={`${property.municipality}, RNAL ${property.rnal || "—"}`}
         title={property.name}
         actions={
           feeds.length > 0 && (
@@ -83,7 +83,7 @@ export default async function CasaPage({ params }: { params: Promise<{ id: strin
         {bookings.length === 0 ? (
           <Empty>Sem reservas. Liga um calendário ou cria uma reserva manual.</Empty>
         ) : (
-          <ul className="divide-y divide-[#ecedea] border-t border-[#ecedea]">
+          <ul className="divide-y divide-[#eef1f6] border-t border-[#eef1f6]">
             {bookings.map((b) => {
               const ci = checkinState(b);
               return (
@@ -110,7 +110,7 @@ export default async function CasaPage({ params }: { params: Promise<{ id: strin
       <section className="card flex flex-col gap-4 p-5">
         <h2 className="text-[17px] font-semibold">Definições da casa</h2>
         <PropertySettingsForm property={property as Property} rules={(rules ?? []) as TaxRule[]} cleaners={cleaners ?? []} />
-        <div className="border-t border-[#ecedea] pt-4">
+        <div className="border-t border-[#eef1f6] pt-4">
           <DeletePropertyButton propertyId={id} name={property.name} />
         </div>
       </section>

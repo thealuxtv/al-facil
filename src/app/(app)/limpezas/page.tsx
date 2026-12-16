@@ -52,7 +52,7 @@ export default async function LimpezasPage() {
         actions={<Link href="/limpezas/equipa" className="btn">Equipa e partilha</Link>}
       />
 
-      <section className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-4">
+      <section className="stat-strip">
         <Stat label="Próximos 30 dias" value={list.filter((r) => r.status === "scheduled").length} />
         <Stat label="Por atribuir" value={unassigned} tone={unassigned ? "amber" : undefined} />
         <Stat label="Custo previsto este mês" value={formatEuro(monthCost)} />
@@ -69,9 +69,9 @@ export default async function LimpezasPage() {
         {list.length === 0 ? (
           <Empty>Sem limpezas nos próximos 30 dias. Aparecem sozinhas quando há reservas.</Empty>
         ) : (
-          <div className="overflow-x-auto border-t border-[#ecedea]">
+          <div className="overflow-x-auto border-t border-[#eef1f6]">
             <table className="w-full min-w-[720px] text-sm">
-              <thead className="bg-[#fafaf8] text-left text-xs text-muted">
+              <thead className="bg-[#f8fafc] text-left text-xs text-muted">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Dia</th>
                   <th className="px-5 py-3 font-semibold">Casa</th>
@@ -82,12 +82,12 @@ export default async function LimpezasPage() {
                   <th className="px-5 py-3"><span className="sr-only">Ações</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ecedea]">
+              <tbody className="divide-y divide-[#eef1f6]">
                 {list.map((r) => {
                   const sameDay = arrivalSet.has(`${r.property_id}|${r.date}`);
                   const d = new Date(r.date + "T00:00:00Z");
                   return (
-                    <tr key={r.id} className={r.date === today ? "bg-[#f7fbfa]" : ""}>
+                    <tr key={r.id} className={r.date === today ? "bg-[#f7f9fd]" : ""}>
                       <td className="whitespace-nowrap px-5 py-3 font-medium">
                         {r.date === today ? "Hoje" : WEEKDAY.format(d)}, {shortDate(r.date)}
                       </td>

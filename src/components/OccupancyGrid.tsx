@@ -5,9 +5,9 @@ type GridBooking = { id: string; property_id: string; check_in: string; check_ou
 
 const COLORS: Record<string, string> = {
   airbnb: "bg-[#e0533f]",
-  booking: "bg-[#2f5da8]",
-  manual: "bg-brand",
-  other: "bg-[#6b716d]",
+  booking: "bg-[#4f86d9]",
+  manual: "bg-[#0f766e]",
+  other: "bg-[#646d82]",
 };
 const WD = ["D", "S", "T", "Q", "Q", "S", "S"];
 
@@ -28,7 +28,7 @@ export function OccupancyGrid({ start, days, properties, bookings }: {
           {dates.map((d, i) => {
             const wd = new Date(d + "T00:00:00Z").getUTCDay();
             return (
-              <span key={d} className={`text-center ${i === 0 ? "font-bold text-ink" : wd === 0 || wd === 6 ? "text-[#8a8f8c]" : "text-muted"}`}>
+              <span key={d} className={`text-center ${i === 0 ? "font-bold text-ink" : wd === 0 || wd === 6 ? "text-[#8a93a6]" : "text-muted"}`}>
                 {WD[wd]} {Number(d.slice(8))}
               </span>
             );
@@ -57,7 +57,7 @@ export function OccupancyGrid({ start, days, properties, bookings }: {
           })}
         </div>
       </div>
-      <div className="flex flex-wrap gap-4 text-xs text-[#4a504d]">
+      <div className="flex flex-wrap gap-4 text-xs text-[#4a5468]">
         {[["airbnb", "Airbnb"], ["booking", "Booking.com"], ["manual", "Manual"], ["other", "Outra"]].map(([k, l]) => (
           <span key={k} className="flex items-center gap-1.5"><span className={`h-3 w-3 rounded ${COLORS[k]}`} />{l}</span>
         ))}

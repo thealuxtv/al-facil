@@ -151,7 +151,7 @@ export function CheckinForm(props: {
   const header = (
     <header className="flex flex-col gap-2 bg-brand px-5 pb-5 pt-6 text-white">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[13px] font-semibold text-[#cde7e2]">
+        <span className="text-[13px] font-semibold text-[#c9d6f5]">
           {props.propertyName} · {props.municipality}
         </span>
         <div role="group" aria-label="Language" className="flex gap-1">
@@ -161,15 +161,15 @@ export function CheckinForm(props: {
               type="button"
               onClick={() => setLang(l)}
               aria-pressed={lang === l}
-              className={`rounded-md px-2 py-1 text-xs font-bold uppercase ${lang === l ? "bg-white text-brand" : "text-[#cde7e2]"}`}
+              className={`rounded-md px-2 py-1 text-xs font-medium ${lang === l ? "bg-white text-brand" : "text-[#c9d6f5]"}`}
             >
-              {l}
+              {l.toUpperCase()}
             </button>
           ))}
         </div>
       </div>
       <h1 className="text-2xl font-bold">{t.title}</h1>
-      <p className="text-[13px] text-[#dcefeb]">
+      <p className="text-[13px] text-[#e6ecf8]">
         {fmtDate(props.checkIn, lang)} – {fmtDate(props.checkOut, lang)} · {t.law}
       </p>
     </header>
@@ -282,7 +282,7 @@ export function CheckinForm(props: {
           </button>
         )}
 
-        <label className="flex items-start gap-3 text-[13px] leading-relaxed text-[#4a504d]">
+        <label className="flex items-start gap-3 text-[13px] leading-relaxed text-[#4a5468]">
           <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)}
             className="mt-0.5 h-5 w-5 accent-brand" />
           {t.consent}

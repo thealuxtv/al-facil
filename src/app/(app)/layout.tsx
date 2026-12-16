@@ -60,7 +60,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <h1 className="text-xl font-bold">{SETUP_TEXT[status.kind].title}</h1>
             <p className="text-sm leading-relaxed text-muted">{SETUP_TEXT[status.kind].body}</p>
             {status.kind !== "other" && <p className="text-base font-bold">{status.file}</p>}
-            <p className="break-all rounded-lg bg-canvas px-3 py-2 font-mono text-xs text-[#3d4340]">{status.detail}</p>
+            <p className="break-all rounded-lg bg-canvas px-3 py-2 font-mono text-xs text-[#2e3850]">{status.detail}</p>
           </div>
         )}
       </main>

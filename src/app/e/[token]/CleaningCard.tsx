@@ -19,7 +19,7 @@ export function CleaningCard(props: {
     <section className={`card flex flex-col gap-3 p-4 ${props.done ? "opacity-70" : ""}`}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">{props.when}</p>
+          <p className="text-[13px] font-medium text-muted">{props.when}</p>
           <h2 className="text-[17px] font-bold">{props.title}</h2>
           {props.address && <p className="text-[13px] text-muted">{props.address}</p>}
         </div>

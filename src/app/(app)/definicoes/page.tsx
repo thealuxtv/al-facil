@@ -50,7 +50,7 @@ export default async function DefinicoesPage() {
 
       <section className="card overflow-hidden">
         <h2 className="px-5 py-4 text-[17px] font-semibold">Ligações</h2>
-        <ul className="divide-y divide-[#ecedea] border-t border-[#ecedea]">
+        <ul className="divide-y divide-[#eef1f6] border-t border-[#eef1f6]">
           {services.map((s) => (
             <li key={s.name} className="flex flex-col gap-1.5 px-5 py-4">
               <div className="flex flex-wrap items-center justify-between gap-3">

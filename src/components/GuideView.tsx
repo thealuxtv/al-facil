@@ -18,7 +18,7 @@ export function GuideView({ content, initialLang = "pt", compact = false }: {
         <div role="group" aria-label="Língua / Language" className="flex gap-1">
           {GUIDE_LANGS.map((l) => (
             <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l}
-              className={`rounded-md border px-2.5 py-1 text-xs font-bold ${lang === l ? "border-brand bg-brand-soft text-brand" : "border-[#cfd3ce] bg-white text-[#3d4340]"}`}>
+              className={`rounded-md border px-2.5 py-1 text-xs font-bold ${lang === l ? "border-brand bg-brand-soft text-brand" : "border-[#ccd3e0] bg-white text-[#2e3850]"}`}>
               {LANG_LABEL[l]}
             </button>
           ))}
@@ -30,7 +30,7 @@ export function GuideView({ content, initialLang = "pt", compact = false }: {
           return (
             <section key={i} className={`rounded-xl p-4 ${emergency ? "bg-[#fdedea]" : compact ? "bg-canvas" : "bg-white"}`}>
               <h3 className={`text-sm font-bold ${emergency ? "text-[#8a2414]" : ""}`}>{s.title}</h3>
-              <p className={`mt-1 whitespace-pre-line text-sm leading-relaxed ${emergency ? "text-[#5e1a10]" : "text-[#3d4340]"}`}>{s.body}</p>
+              <p className={`mt-1 whitespace-pre-line text-sm leading-relaxed ${emergency ? "text-[#5e1a10]" : "text-[#2e3850]"}`}>{s.body}</p>
             </section>
           );
         })}

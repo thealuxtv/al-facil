@@ -14,7 +14,7 @@ export function AssignCleaner({ cleaningId, cleanerId, cleaners }: {
       <label className="sr-only" htmlFor={`cl-${cleaningId}`}>Responsável</label>
       <select id={`cl-${cleaningId}`} name="cleaner_id" defaultValue={cleanerId ?? ""}
         onChange={(e) => e.currentTarget.form?.requestSubmit()}
-        className={`h-9 rounded-lg border px-2 text-sm ${cleanerId ? "border-[#cfd3ce] bg-white" : "border-[#e5c17f] bg-[#fff6e5] text-[#7a4a06]"}`}>
+        className={`h-9 rounded-lg border px-2 text-sm ${cleanerId ? "border-[#ccd3e0] bg-white" : "border-[#e5c17f] bg-[#fff6e5] text-[#7a4a06]"}`}>
         <option value="">Por atribuir</option>
         {cleaners.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
       </select>

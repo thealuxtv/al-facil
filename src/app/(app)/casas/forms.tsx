@@ -168,7 +168,7 @@ export function PropertySettingsForm({ property, rules, cleaners }: {
       <div className={field}>
         <label htmlFor="s-check" className="label">Lista de tarefas da limpeza (uma por linha)</label>
         <textarea id="s-check" name="cleaning_checklist" rows={5} defaultValue={property.cleaning_checklist ?? ""}
-          className="rounded-lg border border-[#cfd3ce] bg-white p-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft" />
+          className="rounded-lg border border-[#ccd3e0] bg-white p-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft" />
       </div>
       <Msg state={state} />
       <div><button type="submit" disabled={pending} className="btn">{pending ? "A guardar…" : "Guardar definições"}</button></div>

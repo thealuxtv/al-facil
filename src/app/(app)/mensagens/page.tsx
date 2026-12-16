@@ -48,7 +48,7 @@ export default async function MensagensPage() {
         {!history?.length ? (
           <Empty>Ainda não foi enviada nenhuma mensagem.</Empty>
         ) : (
-          <ul className="divide-y divide-[#ecedea] border-t border-[#ecedea] text-sm">
+          <ul className="divide-y divide-[#eef1f6] border-t border-[#eef1f6] text-sm">
             {history.map((m) => {
               const [label, tone] = STATUS[m.status as keyof typeof STATUS];
               return (

@@ -41,7 +41,7 @@ export default async function SibaPage() {
         actions={open.length > 0 && <a href="/api/siba/export" className="btn-secondary">Exportar por enviar (CSV)</a>}
       />
 
-      <section className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-4">
+      <section className="stat-strip">
         <Stat label="Por enviar" value={open.length} tone={open.length ? "amber" : undefined} />
         <Stat label="Enviados (últimos 200)" value={rows.length - open.length} />
       </section>
@@ -58,7 +58,7 @@ export default async function SibaPage() {
           <form action={markSibaSent}>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-sm">
-                <thead className="bg-[#fafaf8] text-left text-xs text-muted">
+                <thead className="bg-[#f8fafc] text-left text-xs text-muted">
                   <tr>
                     <th className="w-10 px-5 py-3"><span className="sr-only">Selecionar</span></th>
                     <th className="px-5 py-3 font-semibold">Hóspede</th>
@@ -68,7 +68,7 @@ export default async function SibaPage() {
                     <th className="px-5 py-3 font-semibold">Estado</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ecedea]">
+                <tbody className="divide-y divide-[#eef1f6]">
                   {rows.map((r) => (
                     <tr key={r.id}>
                       <td className="px-5 py-3">
@@ -90,7 +90,7 @@ export default async function SibaPage() {
               </table>
             </div>
             {open.length > 0 && (
-              <div className="flex justify-end border-t border-[#ecedea] px-5 py-4">
+              <div className="flex justify-end border-t border-[#eef1f6] px-5 py-4">
                 <button type="submit" className="btn">Marcar selecionados como enviados</button>
               </div>
             )}

@@ -25,7 +25,7 @@ export default async function PublicGuidePage({ params }: { params: Promise<{ to
   return (
     <main className="mx-auto min-h-screen max-w-lg bg-canvas pb-10">
       <header className="bg-brand px-5 pb-5 pt-6 text-white">
-        <p className="text-[13px] font-semibold text-[#cde7e2]">{property.name} · {property.municipality}</p>
+        <p className="text-[13px] font-semibold text-[#c9d6f5]">{property.name} · {property.municipality}</p>
       </header>
       <div className="p-4">
         <GuideView content={parsed.data} initialLang={lang} />

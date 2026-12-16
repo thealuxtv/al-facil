@@ -30,7 +30,7 @@ export default async function CasasPage({ searchParams }: { searchParams: Promis
       <PageHeader
         eyebrow={`${properties?.length ?? 0} ${properties?.length === 1 ? "casa ativa" : "casas ativas"}`}
         title="Casas e calendários"
-        actions={<Link href="/casas/nova" className="btn">+ Adicionar casa</Link>}
+        actions={<Link href="/casas/nova" className="btn">Adicionar casa</Link>}
       />
       {!properties?.length ? (
         <div className="card"><Empty>Ainda não tens casas.</Empty></div>
@@ -41,7 +41,7 @@ export default async function CasasPage({ searchParams }: { searchParams: Promis
               <div key={p.id} className="card flex flex-col gap-3 p-5">
                 <div>
                   <Link href={`/casas/${p.id}`} className="text-[17px] font-semibold hover:underline">{p.name}</Link>
-                  <p className="mt-1 text-[13px] text-muted">{p.municipality} · RNAL {p.rnal || "—"} · até {p.max_guests} hóspedes</p>
+                  <p className="mt-1 text-[13px] text-muted">{p.municipality}, RNAL {p.rnal || "—"}, até {p.max_guests} hóspedes</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {p.ical_feeds.length === 0 && <Chip tone="amber">Sem calendário ligado</Chip>}
@@ -61,7 +61,7 @@ export default async function CasasPage({ searchParams }: { searchParams: Promis
 
           <section className="card flex flex-col gap-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[17px] font-semibold">Ocupação · próximos {DAYS} dias</h2>
+              <h2 className="text-[17px] font-semibold">Ocupação nos próximos {DAYS} dias</h2>
               <div className="flex gap-2">
                 <Link href={`/casas?de=${addDays(start, -DAYS)}`} className="btn-secondary px-3 py-1.5">←</Link>
                 {start !== today && <Link href="/casas" className="btn-secondary px-3 py-1.5">Hoje</Link>}

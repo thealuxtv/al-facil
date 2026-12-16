@@ -48,7 +48,7 @@ export default async function PainelPage() {
       <PageHeader
         eyebrow={new Intl.DateTimeFormat("pt-PT", { weekday: "long", day: "numeric", month: "long" }).format(new Date())}
         title="Painel"
-        actions={<Link href="/casas" className="btn">+ Reserva manual</Link>}
+        actions={<Link href="/casas" className="btn">Nova reserva</Link>}
       />
 
       {pendingToday.length > 0 && (
@@ -57,13 +57,13 @@ export default async function PainelPage() {
             <p className="text-sm font-semibold text-[#6b3f00]">
               {pendingToday.length === 1 ? "1 reserva a chegar ainda sem check-in" : `${pendingToday.length} reservas a chegar ainda sem check-in`}
             </p>
-            <p className="text-[13px] text-[#7a4a06]">{pendingToday.map((b) => b.property.name).join(" · ")}</p>
+            <p className="text-[13px] text-[#7a4a06]">{pendingToday.map((b) => b.property.name).join(", ")}</p>
           </div>
           <Link href={`/reservas/${pendingToday[0].id}`} className="btn-secondary">Ver reserva</Link>
         </section>
       )}
 
-      <section className="grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-4">
+      <section className="stat-strip">
         <Stat label="Reservas este mês" value={monthBookings.length} />
         <Stat label="Boletins SIBA por enviar" value={sibaPending} tone={sibaPending ? "amber" : undefined} />
         <Stat label="Taxa turística do mês" value={formatEuro(taxCents)} />
@@ -72,15 +72,16 @@ export default async function PainelPage() {
 
       <div className="flex flex-wrap items-start gap-6">
       <section className="card min-w-0 flex-[999_1_720px] overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4">
-          <h2 className="text-[17px] font-semibold">Próximas chegadas (30 dias)</h2>
+        <div className="flex items-baseline justify-between border-b border-line px-5 py-4">
+          <h2 className="text-[17px] font-semibold">Próximas chegadas</h2>
+          <span className="text-[13px] text-muted">30 dias</span>
         </div>
         {upcoming.length === 0 ? (
           <Empty>Sem reservas nos próximos 30 dias.</Empty>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-sm">
-              <thead className="bg-[#fafaf8] text-left text-xs text-muted">
+              <thead className="bg-[#f8fafc] text-left text-xs text-muted">
                 <tr>
                   <th className="px-5 py-3 font-semibold">Hóspede</th>
                   <th className="px-5 py-3 font-semibold">Casa</th>
@@ -90,17 +91,17 @@ export default async function PainelPage() {
                   <th className="px-5 py-3 font-semibold">Taxa</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ecedea]">
+              <tbody className="divide-y divide-[#eef1f6]">
                 {upcoming.map((b) => {
                   const ci = checkinState(b);
                   const si = sibaState(b);
                   const tax = bookingTax(b);
                   return (
                     <tr key={b.id}>
-                      <td className="px-5 py-3 font-medium">
+                      <td className="whitespace-nowrap px-5 py-3 font-medium">
                         <Link href={`/reservas/${b.id}`} className="hover:underline">
                           {b.guests[0]?.full_name ?? b.guest_name ?? "Reserva " + b.source}
-                          {b.num_guests ? ` · ${b.num_guests}` : ""}
+                          {b.num_guests ? <span className="font-normal text-muted"> ({b.num_guests})</span> : null}
                         </Link>
                       </td>
                       <td className="px-5 py-3">{b.property.name}</td>
@@ -118,7 +119,7 @@ export default async function PainelPage() {
           </div>
         )}
         {upcoming.some((b) => bookingTax(b)?.estimated) && (
-          <p className="border-t border-[#ecedea] px-5 py-3 text-xs text-muted">* Valor estimado: ainda faltam dados de hóspedes.</p>
+          <p className="border-t border-[#eef1f6] px-5 py-3 text-xs text-muted">* Valor estimado: ainda faltam dados de hóspedes.</p>
         )}
       </section>
 
@@ -126,7 +127,7 @@ export default async function PainelPage() {
         <h2 className="text-[17px] font-semibold">Hoje</h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-8 gap-y-4">
         <div className="flex flex-col gap-1.5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Entradas</p>
+          <p className="text-[13px] font-medium text-muted">Entradas</p>
           {arrivals.length ? arrivals.map((b) => (
             <Link key={b.id} href={`/reservas/${b.id}`} className="flex justify-between gap-2 text-sm hover:underline">
               <span>{b.property.name}</span>
@@ -135,16 +136,16 @@ export default async function PainelPage() {
           )) : <p className="text-sm text-muted">Nenhuma</p>}
         </div>
         <div className="flex flex-col gap-1.5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Saídas</p>
+          <p className="text-[13px] font-medium text-muted">Saídas</p>
           {departures.length ? departures.map((b) => (
             <Link key={b.id} href={`/reservas/${b.id}`} className="text-sm hover:underline">{b.property.name}</Link>
           )) : <p className="text-sm text-muted">Nenhuma</p>}
         </div>
         <div className="flex flex-col gap-1.5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Limpezas</p>
+          <p className="text-[13px] font-medium text-muted">Limpezas</p>
           {cleanings.length ? cleanings.map((c) => (
             <Link key={c.id} href="/limpezas" className="flex justify-between gap-2 text-sm hover:underline">
-              <span>{c.property?.name} · {c.cleaner?.name ?? "por atribuir"}</span>
+              <span>{c.property?.name} <span className="text-muted">({c.cleaner?.name ?? "por atribuir"})</span></span>
               <Chip tone={c.status === "done" ? "green" : c.cleaner ? "blue" : "amber"}>{c.status === "done" ? "Feita" : "Agendada"}</Chip>
             </Link>
           )) : <p className="text-sm text-muted">Nenhuma</p>}

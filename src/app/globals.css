@@ -1,14 +1,19 @@
 @import "tailwindcss";
+@import "@fontsource-variable/schibsted-grotesk";
 
 @theme {
-  --color-brand: #0f5f59;
-  --color-brand-dark: #0a4743;
-  --color-brand-soft: #e7f1ef;
-  --color-ink: #1a1d1f;
-  --color-muted: #5c625f;
-  --color-line: #e6e8e4;
-  --color-canvas: #f4f5f2;
-  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Azul cobalto dos azulejos, sobre branco porcelana */
+  --color-brand: #1e3a8a;
+  --color-brand-dark: #172e6e;
+  --color-brand-soft: #e6ecf8;
+  --color-ink: #111a33;
+  --color-muted: #5b6478;
+  --color-line: #e1e6ef;
+  --color-canvas: #f5f7fa;
+  --color-ok: #1f8a55;
+  --color-warn: #c27803;
+  --color-bad: #b42318;
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
@@ -17,24 +22,47 @@ body {
   font-family: var(--font-sans);
 }
 
+h1, h2, h3 {
+  letter-spacing: -0.012em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
 /* Em @layer components para as classes utilitárias (md:hidden, px-3, …) as poderem ajustar */
 @layer components {
 .card {
-  @apply rounded-xl border border-line bg-white;
+  @apply rounded-[10px] border border-line bg-white;
 }
 .btn {
-  @apply inline-flex items-center justify-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark disabled:opacity-60;
 }
 .btn-secondary {
-  @apply inline-flex items-center justify-center rounded-lg border border-[#cfd3ce] bg-white px-4 py-2.5 text-sm font-semibold text-ink hover:bg-canvas;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#ccd3e0] bg-white px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-[#b5bfd1] hover:bg-canvas;
 }
 .input {
-  @apply h-11 w-full rounded-lg border border-[#cfd3ce] bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft;
+  @apply h-11 w-full rounded-lg border border-[#ccd3e0] bg-white px-3 text-sm outline-none transition-colors focus:border-brand focus:ring-3 focus:ring-brand-soft;
 }
 .label {
-  @apply text-[13px] font-semibold text-[#3d4340];
+  @apply text-[13px] font-medium text-[#2e3850];
 }
+/* Estado: ponto de cor + texto, sem pastilha */
 .chip {
-  @apply inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold;
+  @apply inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium;
 }
+.chip::before {
+  content: "";
+  @apply h-[7px] w-[7px] shrink-0 rounded-full;
+  background: var(--dot, currentColor);
+}
+/* Faixa de números: uma só caixa com divisórias finas, em vez de cartões iguais */
+.stat-strip {
+  @apply grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-px overflow-hidden rounded-[10px] border border-line bg-line;
+}
+}
+
+table thead th {
+  font-weight: 500;
 }

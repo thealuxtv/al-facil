@@ -65,9 +65,9 @@ export default async function AgendaPage({ params }: { params: Promise<{ token: 
         <h1 className="text-[22px] font-bold">Agenda de limpezas</h1>
       </header>
       <div className="flex flex-col gap-4 p-4">
-        <h2 className="text-sm font-bold uppercase tracking-wide text-muted">Hoje</h2>
+        <h2 className="text-[15px] font-semibold text-ink">Hoje</h2>
         {todays.length ? todays.map(card) : <p className="text-sm text-muted">Sem limpezas hoje.</p>}
-        <h2 className="pt-2 text-sm font-bold uppercase tracking-wide text-muted">Próximos 14 dias</h2>
+        <h2 className="pt-2 text-[15px] font-semibold text-ink">Próximos 14 dias</h2>
         {upcoming.length ? upcoming.map(card) : <p className="text-sm text-muted">Sem limpezas marcadas.</p>}
       </div>
     </main>

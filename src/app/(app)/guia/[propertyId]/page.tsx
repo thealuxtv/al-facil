@@ -58,7 +58,7 @@ export default async function GuiaCasaPage({ params }: { params: Promise<{ prope
                 </p>
               )}
               <GuideView content={content} compact />
-              <div className="flex flex-col gap-3 border-t border-[#ecedea] pt-4">
+              <div className="flex flex-col gap-3 border-t border-[#eef1f6] pt-4">
                 <form action={setPublished} className="flex flex-wrap items-center justify-between gap-3">
                   <input type="hidden" name="property_id" value={propertyId} />
                   <input type="hidden" name="published" value={guide?.published ? "false" : "true"} />

@@ -38,7 +38,7 @@ export default async function EquipaPage() {
         {cleaners.length === 0 ? (
           <Empty>Ainda não há ninguém na equipa.</Empty>
         ) : (
-          <ul className="divide-y divide-[#ecedea] border-t border-[#ecedea]">
+          <ul className="divide-y divide-[#eef1f6] border-t border-[#eef1f6]">
             {cleaners.map((c) => (
               <li key={c.id} className="flex flex-col gap-3 px-5 py-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">

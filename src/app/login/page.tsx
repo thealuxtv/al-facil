@@ -2,18 +2,25 @@
 
 import { useActionState, useState } from "react";
 import { signIn, signUp, type AuthState } from "./actions";
+import { AZULEJO, Logo } from "@/components/Sidebar";
 
 export default function LoginPage() {
   const [mode, setMode] = useState<"in" | "up">("in");
   const [state, action, pending] = useActionState<AuthState, FormData>(mode === "in" ? signIn : signUp, {});
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <div className="card w-full max-w-sm p-8">
-        <div className="mb-6 flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-sm font-bold text-white">AL</div>
-          <span className="text-lg font-bold">AL Fácil</span>
+    <main className="grid min-h-screen md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <section style={{ backgroundImage: AZULEJO }} className="hidden flex-col justify-between bg-brand p-10 text-[#c9d6f5] md:flex">
+        <Logo />
+        <div className="max-w-sm">
+          <p className="text-[26px] font-bold leading-snug text-white">Check-ins, SIBA e taxa turística tratados antes de o hóspede chegar.</p>
+          <p className="mt-3 text-[15px] leading-relaxed">Para quem gere uma a cinco casas de Alojamento Local e não quer passar as noites em papelada.</p>
         </div>
+        <p className="text-[13px] text-[#93a7da]">Feito em Portugal</p>
+      </section>
+      <div className="flex items-center justify-center p-6">
+      <div className="w-full max-w-sm">
+        <div className="mb-8 md:hidden"><Logo light={false} /></div>
         <h1 className="text-2xl font-bold tracking-tight">{mode === "in" ? "Entrar" : "Criar conta"}</h1>
         <form action={action} className="mt-6 flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
@@ -32,9 +39,10 @@ export default function LoginPage() {
           </button>
         </form>
         <button type="button" onClick={() => setMode(mode === "in" ? "up" : "in")}
-          className="mt-4 text-sm font-semibold text-brand hover:underline">
+          className="mt-4 text-sm font-medium text-brand hover:underline">
           {mode === "in" ? "Ainda não tens conta? Criar conta" : "Já tens conta? Entrar"}
         </button>
+      </div>
       </div>
     </main>
   );

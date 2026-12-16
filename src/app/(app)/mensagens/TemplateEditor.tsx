@@ -36,7 +36,7 @@ function Editor({ t }: { t: TemplateData }) {
         <div role="group" aria-label="Língua" className="flex gap-1">
           {(["pt", "en"] as const).map((l) => (
             <button key={l} type="button" onClick={() => setLang(l)} aria-pressed={lang === l}
-              className={`rounded-md border px-2.5 py-1 text-xs font-bold uppercase ${lang === l ? "border-brand bg-brand-soft text-brand" : "border-[#cfd3ce] bg-white"}`}>
+              className={`rounded-md border px-2.5 py-1 text-xs font-medium ${lang === l ? "border-brand bg-brand-soft text-brand" : "border-[#ccd3e0] bg-white"}`}>
               {l === "pt" ? "Português" : "Inglês (outros hóspedes)"}
             </button>
           ))}
@@ -44,12 +44,12 @@ function Editor({ t }: { t: TemplateData }) {
         <label htmlFor={`body-${t.kind}`} className="sr-only">Texto da mensagem</label>
         <textarea id={`body-${t.kind}`} rows={8} value={lang === "pt" ? pt : en}
           onChange={(e) => (lang === "pt" ? setPt(e.target.value) : setEn(e.target.value))}
-          className="w-full rounded-lg border border-[#cfd3ce] bg-white p-3 text-sm leading-relaxed outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft" />
+          className="w-full rounded-lg border border-[#ccd3e0] bg-white p-3 text-sm leading-relaxed outline-none focus:border-brand focus:ring-2 focus:ring-brand-soft" />
         <div className="flex flex-wrap gap-1.5 text-xs">
-          {VARIABLES.map((v) => <code key={v} className="rounded bg-[#eeefec] px-1.5 py-0.5 text-[#4a504d]">{v}</code>)}
+          {VARIABLES.map((v) => <code key={v} className="rounded bg-[#eef1f6] px-1.5 py-0.5 text-[#4a5468]">{v}</code>)}
         </div>
         <div className="rounded-lg bg-canvas p-4">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted">Pré-visualização</p>
+          <p className="mb-1 text-[13px] font-medium text-muted">Pré-visualização</p>
           <p className="whitespace-pre-line text-sm leading-relaxed">{renderTemplate(lang === "pt" ? pt : en, SAMPLE)}</p>
         </div>
         {info.auto && (
@@ -92,7 +92,7 @@ export function TemplateEditor({ templates }: { templates: TemplateData[] }) {
                 <span className="text-sm font-semibold">{info.title}</span>
                 <span className="text-xs text-muted">{info.auto ? "Automática" : "Para copiar"}</span>
               </span>
-              <span className={`chip ${on ? "bg-[#ddf3e4] text-[#17603a]" : "bg-[#eeefec] text-[#4a504d]"}`}>{on ? "Ativa" : "Desligada"}</span>
+              <span className={`chip ${on ? "bg-[#ddf3e4] text-[#17603a]" : "bg-[#eef1f6] text-[#4a5468]"}`}>{on ? "Ativa" : "Desligada"}</span>
             </button>
           );
         })}
