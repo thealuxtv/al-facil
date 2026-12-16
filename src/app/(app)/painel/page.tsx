@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { bookingTax, checkinState, loadBookings, sibaState } from "@/lib/queries";
 import { addDays, formatEuro, shortDate, todayISO } from "@/lib/dates";
+import { ensureCleanings } from "@/lib/cleanings";
 import { Chip, Empty, PageHeader, Stat } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -11,11 +12,17 @@ export default async function PainelPage() {
   const today = todayISO();
   const monthStart = today.slice(0, 8) + "01";
 
-  const [upcoming, thisMonth, { count: propertyCount }] = await Promise.all([
+  await ensureCleanings(supabase);
+  const [upcoming, thisMonth, { count: propertyCount }, { data: cleaningsToday }] = await Promise.all([
     loadBookings(supabase, { checkOutFrom: today, checkInTo: addDays(today, 30) }),
     loadBookings(supabase, { checkInFrom: monthStart, checkInTo: addDays(monthStart, 31) }),
     supabase.from("properties").select("id", { count: "exact", head: true }),
+    supabase.from("cleanings").select("id, status, property:properties(name), cleaner:cleaners(name)").eq("date", today),
   ]);
+  const arrivals = upcoming.filter((b) => b.check_in === today);
+  const departures = upcoming.filter((b) => b.check_out === today);
+  type TodayCleaning = { id: string; status: string; property: { name: string } | null; cleaner: { name: string } | null };
+  const cleanings = (cleaningsToday ?? []) as unknown as TodayCleaning[];
 
   const monthBookings = thisMonth.filter((b) => b.check_in.slice(0, 7) === today.slice(0, 7));
   const taxCents = monthBookings.reduce((s, b) => s + (bookingTax(b)?.totalCents ?? 0), 0);
@@ -63,7 +70,8 @@ export default async function PainelPage() {
         <Stat label="Casas ativas" value={propertyCount} />
       </section>
 
-      <section className="card overflow-hidden">
+      <div className="flex flex-wrap items-start gap-6">
+      <section className="card min-w-0 flex-[999_1_720px] overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4">
           <h2 className="text-[17px] font-semibold">Próximas chegadas (30 dias)</h2>
         </div>
@@ -113,6 +121,37 @@ export default async function PainelPage() {
           <p className="border-t border-[#ecedea] px-5 py-3 text-xs text-muted">* Valor estimado: ainda faltam dados de hóspedes.</p>
         )}
       </section>
+
+      <aside className="card flex min-w-0 flex-[1_1_280px] flex-col gap-4 p-5">
+        <h2 className="text-[17px] font-semibold">Hoje</h2>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-8 gap-y-4">
+        <div className="flex flex-col gap-1.5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Entradas</p>
+          {arrivals.length ? arrivals.map((b) => (
+            <Link key={b.id} href={`/reservas/${b.id}`} className="flex justify-between gap-2 text-sm hover:underline">
+              <span>{b.property.name}</span>
+              <Chip tone={checkinState(b).tone}>{checkinState(b).label}</Chip>
+            </Link>
+          )) : <p className="text-sm text-muted">Nenhuma</p>}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Saídas</p>
+          {departures.length ? departures.map((b) => (
+            <Link key={b.id} href={`/reservas/${b.id}`} className="text-sm hover:underline">{b.property.name}</Link>
+          )) : <p className="text-sm text-muted">Nenhuma</p>}
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">Limpezas</p>
+          {cleanings.length ? cleanings.map((c) => (
+            <Link key={c.id} href="/limpezas" className="flex justify-between gap-2 text-sm hover:underline">
+              <span>{c.property?.name} · {c.cleaner?.name ?? "por atribuir"}</span>
+              <Chip tone={c.status === "done" ? "green" : c.cleaner ? "blue" : "amber"}>{c.status === "done" ? "Feita" : "Agendada"}</Chip>
+            </Link>
+          )) : <p className="text-sm text-muted">Nenhuma</p>}
+        </div>
+        </div>
+      </aside>
+      </div>
     </>
   );
 }

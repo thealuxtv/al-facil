@@ -27,6 +27,7 @@ export default async function ReservaPage({ params }: { params: Promise<{ id: st
   const { data } = await supabase.from("bookings").select(BOOKING_SELECT).eq("id", id).single();
   if (!data) notFound();
   const b = normalize(data);
+  const { data: cleaning } = await supabase.from("cleanings").select("date, status").eq("booking_id", b.id).maybeSingle();
 
   const ci = checkinState(b);
   const si = sibaState(b);
@@ -48,6 +49,36 @@ export default async function ReservaPage({ params }: { params: Promise<{ id: st
           {b.num_guests ?? "?"} hóspedes · origem: {b.source}
         </p>
       </div>
+
+      <section aria-label="Estado da reserva" className="card p-5">
+        <ol className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-4">
+          {[
+            { label: "Reserva", detail: b.source === "manual" ? "Criada à mão" : `Importada (${b.source})`, tone: "green" },
+            {
+              label: "Dados dos hóspedes",
+              detail: b.checkin_completed_at ? `${b.guests.length} preenchidos` : `0 de ${b.num_guests ?? "?"} preenchidos`,
+              tone: b.checkin_completed_at ? "green" : ci.tone === "amber" ? "amber" : "gray",
+            },
+            { label: "Boletins SIBA", detail: si.label, tone: si.tone === "green" ? "green" : si.tone === "amber" || si.tone === "red" ? "amber" : "gray" },
+            {
+              label: "Taxa turística",
+              detail: tax ? `${tax.estimated ? "Estimada" : "Calculada"}: ${formatEuro(tax.totalCents)}` : "Sem taxa",
+              tone: tax && !tax.estimated ? "green" : tax ? "amber" : "gray",
+            },
+            {
+              label: "Limpeza",
+              detail: cleaning ? `${cleaning.status === "done" ? "Feita" : "Agendada"} · ${shortDate(cleaning.date)}` : "Por criar",
+              tone: cleaning?.status === "done" ? "green" : cleaning ? "blue" : "gray",
+            },
+          ].map((st) => (
+            <li key={st.label} className="flex flex-col gap-2">
+              <div className={`h-1 rounded ${st.tone === "green" ? "bg-[#1f8a55]" : st.tone === "amber" ? "bg-[#d99a2b]" : st.tone === "blue" ? "bg-[#4a78c2]" : "bg-[#d9dbd7]"}`} />
+              <span className="text-[13px] font-semibold">{st.label}</span>
+              <span className={`text-xs ${st.tone === "amber" ? "text-[#7a4a06]" : "text-muted"}`}>{st.detail}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
 
       <div className="flex flex-wrap items-start gap-6">
         <section className="card min-w-0 flex-[999_1_520px] overflow-hidden">

@@ -16,13 +16,19 @@ const propertySchema = z.object({
   tax_rule_id: z.string().optional(),
   municipality: z.string().trim().optional(),
   max_guests: z.coerce.number().int().min(1).max(50),
+  checkin_time: z.string().regex(/^\d{2}:\d{2}/).optional(),
+  checkout_time: z.string().regex(/^\d{2}:\d{2}/).optional(),
+  cleaning_price: z.coerce.number().min(0).max(10000).optional(),
+  ical_source: z.enum(["airbnb", "booking", "other"]).optional(),
+  ical_url: z.string().trim().optional(),
 });
 
 export async function createProperty(_: FormState, formData: FormData): Promise<FormState> {
   const parsed = propertySchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const supabase = await createClient();
-  const { tax_rule_id, municipality, ...rest } = parsed.data;
+  const { tax_rule_id, municipality, ical_source, ical_url, ...rest } = parsed.data;
+  if (ical_url && !/^https:\/\/\S+$/.test(ical_url)) return { error: "O link do calendário tem de começar por https://" };
 
   let muni = municipality ?? "";
   let ruleId: string | null = null;
@@ -41,6 +47,14 @@ export async function createProperty(_: FormState, formData: FormData): Promise<
     .select("id")
     .single();
   if (error) return { error: error.message };
+  if (ical_url) {
+    const { data: feed } = await supabase
+      .from("ical_feeds")
+      .insert({ property_id: data.id, source: ical_source ?? "airbnb", url: ical_url })
+      .select("*")
+      .single();
+    if (feed) await syncFeed(supabase, feed as IcalFeed);
+  }
   redirect(`/casas/${data.id}`);
 }
 

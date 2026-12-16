@@ -10,7 +10,7 @@ export default async function NovaCasaPage() {
   const { data: rules } = await supabase.from("tourist_tax_rules").select("*").order("municipality");
   return (
     <>
-      <PageHeader eyebrow="Passo 1 de 2" title="Adicionar uma casa" />
+      <PageHeader eyebrow="Configuração em poucos minutos" title="Adicionar uma casa" />
       <NewPropertyForm rules={(rules ?? []) as TaxRule[]} />
     </>
   );

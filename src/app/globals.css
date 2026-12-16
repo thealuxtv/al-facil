@@ -17,6 +17,8 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Em @layer components para as classes utilitárias (md:hidden, px-3, …) as poderem ajustar */
+@layer components {
 .card {
   @apply rounded-xl border border-line bg-white;
 }
@@ -34,4 +36,5 @@ body {
 }
 .chip {
   @apply inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold;
+}
 }
