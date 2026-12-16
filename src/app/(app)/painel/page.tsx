@@ -109,7 +109,9 @@ export default async function PainelPage() {
             </table>
           </div>
         )}
-        <p className="border-t border-[#ecedea] px-5 py-3 text-xs text-muted">* Valor estimado: ainda faltam dados de hóspedes.</p>
+        {upcoming.some((b) => bookingTax(b)?.estimated) && (
+          <p className="border-t border-[#ecedea] px-5 py-3 text-xs text-muted">* Valor estimado: ainda faltam dados de hóspedes.</p>
+        )}
       </section>
     </>
   );
