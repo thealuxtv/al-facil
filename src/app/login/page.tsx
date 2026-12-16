@@ -1,11 +1,21 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { Suspense, useActionState, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { signIn, signUp, type AuthState } from "./actions";
-import { AZULEJO, Logo } from "@/components/Sidebar";
+import { AZULEJO, Logo } from "@/components/brand";
 
 export default function LoginPage() {
-  const [mode, setMode] = useState<"in" | "up">("in");
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
+  const params = useSearchParams();
+  const [mode, setMode] = useState<"in" | "up">(params.get("modo") === "criar" ? "up" : "in");
   const [state, action, pending] = useActionState<AuthState, FormData>(mode === "in" ? signIn : signUp, {});
 
   return (
