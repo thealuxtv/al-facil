@@ -28,7 +28,8 @@ const T = {
     add: "+ Add another guest",
     remove: "Remove",
     consent:
-      "I agree that these details are shared with the Portuguese authorities, as required by law, and kept for one year.",
+      "I understand that these details are shared with the Portuguese authorities, as required by law, and kept for one year.",
+    privacy: "Privacy policy",
     submit: "Send details",
     sending: "Sending…",
     done: "Thank you! Your check-in is complete.",
@@ -58,7 +59,8 @@ const T = {
     add: "+ Adicionar hóspede",
     remove: "Remover",
     consent:
-      "Aceito que estes dados sejam comunicados às autoridades portuguesas, como exige a lei, e guardados durante um ano.",
+      "Tomei conhecimento de que estes dados são comunicados às autoridades portuguesas, como exige a lei, e guardados durante um ano.",
+    privacy: "Política de privacidade",
     submit: "Enviar dados",
     sending: "A enviar…",
     done: "Obrigado! O check-in está concluído.",
@@ -285,7 +287,10 @@ export function CheckinForm(props: {
         <label className="flex items-start gap-3 text-[13px] leading-relaxed text-[#4a5468]">
           <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)}
             className="mt-0.5 h-5 w-5 accent-brand" />
-          {t.consent}
+          <span>
+            {t.consent}{" "}
+            <a href="/privacidade#hospedes" target="_blank" className="text-brand underline">{t.privacy}</a>
+          </span>
         </label>
 
         {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}

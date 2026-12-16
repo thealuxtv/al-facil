@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isEmailConfigured } from "@/lib/email";
 import { Chip, PageHeader } from "@/components/ui";
 import { SettingsForm } from "./SettingsForm";
+import { DeleteAccount } from "./DeleteAccount";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +62,11 @@ export default async function DefinicoesPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="card flex flex-col gap-3 p-5">
+        <h2 className="text-[17px] font-semibold">Apagar conta</h2>
+        <DeleteAccount />
       </section>
     </>
   );

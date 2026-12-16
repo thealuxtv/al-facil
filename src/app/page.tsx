@@ -236,7 +236,11 @@ export default function LandingPage() {
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-[14px] text-muted">
           <Logo light={false} />
-          <p>Feito em Vila Nova de Gaia para anfitriões de todo o país.</p>
+          <nav className="flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/termos" className="hover:text-ink">Termos de serviço</Link>
+            <Link href="/privacidade" className="hover:text-ink">Política de privacidade</Link>
+          </nav>
+          <p className="w-full sm:w-auto">Feito em Vila Nova de Gaia para anfitriões de todo o país.</p>
         </div>
       </footer>
     </div>

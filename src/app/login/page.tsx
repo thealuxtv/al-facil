@@ -42,6 +42,12 @@ function LoginForm() {
             <input id="password" name="password" type="password" required minLength={mode === "up" ? 8 : undefined}
               autoComplete={mode === "in" ? "current-password" : "new-password"} className="input" />
           </div>
+          {mode === "up" && (
+            <p className="text-[13px] leading-relaxed text-muted">
+              Ao criar conta, aceitas os <a href="/termos" target="_blank" className="text-brand underline">Termos de serviço</a> e
+              a <a href="/privacidade" target="_blank" className="text-brand underline">Política de privacidade</a>.
+            </p>
+          )}
           {state.error && <p className="text-sm text-red-700">{state.error}</p>}
           {state.message && <p className="text-sm text-brand">{state.message}</p>}
           <button type="submit" disabled={pending} className="btn h-11">
