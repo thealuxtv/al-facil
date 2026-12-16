@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /**
- * Tarefa agendada (Vercel Cron): sincroniza todos os calendários e apaga os
+ * Tarefa diária (chamada pelo GitHub Actions, .github/workflows/daily-sync.yml): sincroniza todos os calendários e apaga os
  * dados de hóspedes com mais de um ano (prazo de conservação).
  * Protegida pelo cabeçalho Authorization: Bearer <CRON_SECRET>.
  */
@@ -22,8 +22,12 @@ export async function GET(req: NextRequest) {
   const { data: feeds, error } = await supabase.from("ical_feeds").select("*");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
+  // Em paralelo, 5 de cada vez: as funções do Netlify têm um limite de tempo curto.
+  const list = (feeds ?? []) as IcalFeed[];
   const results = [];
-  for (const f of (feeds ?? []) as IcalFeed[]) results.push(await syncFeed(supabase, f));
+  for (let i = 0; i < list.length; i += 5) {
+    results.push(...(await Promise.all(list.slice(i, i + 5).map((f) => syncFeed(supabase, f)))));
+  }
 
   // Conservação: dados dos hóspedes de reservas que terminaram há mais de 1 ano.
   const cutoff = addDays(todayISO(), -365);

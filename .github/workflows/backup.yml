@@ -1,0 +1,35 @@
+# Cópia de segurança diária da base de dados, encriptada (AES-256) e guardada
+# como artefacto privado do GitHub Actions durante 30 dias.
+#
+# Secrets do repositório (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL     → Supabase → Connect → "Session pooler" (URI com a palavra-passe)
+#   BACKUP_PASSPHRASE   → frase longa e aleatória. Guarda-a fora do GitHub: sem ela não há restauro.
+#
+# O repositório tem de ser PRIVADO.
+name: Backup diário
+
+on:
+  schedule:
+    - cron: "30 3 * * *" # 03:30 UTC
+  workflow_dispatch: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Criar backup encriptado
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: bash scripts/backup.sh backup-out
+
+      - name: Guardar como artefacto (30 dias)
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}
+          path: backup-out/*.gpg
+          retention-days: 30
+          if-no-files-found: error

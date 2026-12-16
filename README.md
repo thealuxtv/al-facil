@@ -2,7 +2,7 @@
 
 Gestão simples para pequenos Alojamentos Locais em Portugal: reservas importadas do Airbnb e do Booking, check-in online do hóspede, boletins SIBA e taxa turística por município.
 
-Stack: **Next.js 15** (App Router, TypeScript, Tailwind) + **Supabase** (Postgres, autenticação, RLS). Pensado para publicar na **Vercel**.
+Stack: **Next.js 15** (App Router, TypeScript, Tailwind) + **Supabase** (Postgres, autenticação, RLS). Publicado no **Netlify** (plano grátis permite uso comercial), com tarefas diárias e backups no **GitHub Actions**.
 
 ## O que já funciona (MVP)
 
@@ -15,7 +15,8 @@ Stack: **Next.js 15** (App Router, TypeScript, Tailwind) + **Supabase** (Postgre
 | Check-in público do hóspede (EN/PT, sem conta) | `/c/[token]` | ✅ |
 | Boletins SIBA: lista, exportação CSV, marcar como enviados | `/siba` | ✅ (envio manual) |
 | Taxa turística: resumo mensal por município | `/taxa` | ✅ |
-| Tarefa diária: sincronizar calendários e apagar dados com mais de 1 ano | `/api/cron/sync` | ✅ |
+| Tarefa diária: sincronizar calendários e apagar dados com mais de 1 ano | `/api/cron/sync` + GitHub Actions | ✅ |
+| Backup diário encriptado da base de dados | GitHub Actions | ✅ |
 
 ### Ainda por fazer
 
@@ -46,11 +47,39 @@ Abre http://localhost:3000. Para testar o check-in do hóspede, abre uma reserva
    Abre http://localhost:3000, cria uma conta e adiciona uma casa.
 4. **Testes:** `npm test` (cálculo da taxa, leitura de iCal, CSV do SIBA).
 
-### Publicar na Vercel
+### Publicar no Netlify
 
-1. Importa o repositório na Vercel e define as mesmas variáveis de ambiente (com `NEXT_PUBLIC_SITE_URL` = o domínio final).
-2. Define `CRON_SECRET` com um valor aleatório. A Vercel envia-o automaticamente à tarefa agendada em `vercel.json` (todos os dias às 06:00 UTC).
-3. No Supabase, em *Authentication → URL Configuration*, põe o domínio da app em *Site URL*.
+1. Em [netlify.com](https://netlify.com), *Add new site → Import an existing project* e escolhe este repositório. O `netlify.toml` já tem a configuração de build.
+2. Em *Site configuration → Environment variables*, define as variáveis do `.env.example`, com `NEXT_PUBLIC_SITE_URL` = o endereço final da app e `CRON_SECRET` = um valor longo e aleatório.
+3. No Supabase, em *Authentication → URL Configuration*, põe o endereço da app em *Site URL*.
+
+### Tarefas diárias no GitHub Actions
+
+Em *Settings → Secrets and variables → Actions* do repositório, cria estes secrets:
+
+| Secret | Valor | Usado por |
+|---|---|---|
+| `APP_URL` | Endereço público da app (ex.: `https://alfacil.netlify.app`) | Sincronização diária |
+| `CRON_SECRET` | O mesmo valor definido no Netlify | Sincronização diária |
+| `SUPABASE_DB_URL` | Supabase → *Connect* → **Session pooler** (URI com a palavra-passe) | Backup |
+| `BACKUP_PASSPHRASE` | Frase longa e aleatória (mínimo 20 caracteres) | Backup |
+
+- **Sincronização** (`.github/workflows/daily-sync.yml`): todos os dias às 06:00 UTC chama `/api/cron/sync`, que importa os calendários e apaga os dados de hóspedes com mais de um ano.
+- **Backup** (`.github/workflows/backup.yml`): todos os dias às 03:30 UTC exporta a base de dados, encripta-a com AES-256 e guarda-a como artefacto privado durante 30 dias.
+
+Podes correr qualquer um à mão em *Actions → (workflow) → Run workflow*. Usa o **Session pooler** e não a ligação direta, porque os servidores do GitHub não suportam IPv6.
+
+> O repositório tem de ser **privado**. Guarda a `BACKUP_PASSPHRASE` também fora do GitHub (num gestor de palavras-passe): sem ela, os backups não podem ser abertos.
+
+### Restaurar um backup
+
+1. Em *Actions → Backup diário*, abre a execução que queres e descarrega o artefacto.
+2. Desencripta e extrai:
+   ```bash
+   gpg -d al-facil-AAAA-MM-DDTHHMMZ.tar.gz.gpg | tar -xz
+   ```
+   Ficas com `public.sql` (casas, reservas, hóspedes, boletins) e `auth_users.sql` (contas).
+3. Para restaurar num projeto Supabase **novo e vazio**: primeiro `auth_users.sql`, depois `public.sql`, com `psql "<SUPABASE_DB_URL>" -f ficheiro.sql`.
 
 ## Estrutura
 

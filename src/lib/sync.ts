@@ -14,7 +14,7 @@ export type SyncResult = { feedId: string; created: number; updated: number; can
 export async function syncFeed(supabase: SupabaseClient, feed: IcalFeed): Promise<SyncResult> {
   const result: SyncResult = { feedId: feed.id, created: 0, updated: 0, cancelled: 0 };
   try {
-    const res = await fetch(feed.url, { cache: "no-store", signal: AbortSignal.timeout(15_000) });
+    const res = await fetch(feed.url, { cache: "no-store", signal: AbortSignal.timeout(8_000) });
     if (!res.ok) throw new Error(`O calendário respondeu ${res.status}`);
     const events = parseIcal(await res.text()).filter((e) => isBooking(feed.source, e.summary));
 
