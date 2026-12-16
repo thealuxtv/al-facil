@@ -22,6 +22,8 @@ const T = {
     docNumber: "Document number",
     docCountry: "Issuing country",
     residence: "Country of residence",
+    email: "Email (optional)",
+    emailHint: "We'll send you arrival details and the house guide.",
     choose: "Choose…",
     add: "+ Add another guest",
     remove: "Remove",
@@ -50,6 +52,8 @@ const T = {
     docNumber: "Número do documento",
     docCountry: "País emissor",
     residence: "País de residência",
+    email: "Email (opcional)",
+    emailHint: "Enviamos as informações de chegada e o guia da casa.",
     choose: "Escolher…",
     add: "+ Adicionar hóspede",
     remove: "Remover",
@@ -73,6 +77,7 @@ type GuestForm = {
   document_number: string;
   document_country: string;
   residence_country: string;
+  email: string;
 };
 
 const emptyGuest = (): GuestForm => ({
@@ -83,6 +88,7 @@ const emptyGuest = (): GuestForm => ({
   document_number: "",
   document_country: "",
   residence_country: "",
+  email: "",
 });
 
 // Formatação própria (igual no servidor e no browser) para evitar erros de hidratação
@@ -259,6 +265,14 @@ export function CheckinForm(props: {
                 </select>
               </div>
             </div>
+            {i === 0 && (
+              <div className={field}>
+                <label className="label" htmlFor="email-0">{t.email}</label>
+                <input id="email-0" type="email" className="input" value={g.email} autoComplete="email"
+                  onChange={(e) => update(0, "email", e.target.value)} />
+                <span className="text-xs text-muted">{t.emailHint}</span>
+              </div>
+            )}
           </fieldset>
         ))}
 

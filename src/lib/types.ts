@@ -59,6 +59,7 @@ export type Guest = {
   document_country: string;
   residence_country: string;
   tax_exempt: boolean;
+  email?: string | null;
 };
 
 export type SibaBulletin = {

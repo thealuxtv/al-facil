@@ -88,7 +88,7 @@ function seed(): DemoDb {
       },
     },
   ];
-  return { tourist_tax_rules: rules, properties, ical_feeds, bookings, guests, siba_bulletins, cleaners, cleanings: [], expenses, guides } as unknown as DemoDb;
+  return { tourist_tax_rules: rules, properties, ical_feeds, bookings, guests, siba_bulletins, cleaners, cleanings: [], expenses, guides, owner_settings: [], message_templates: [], messages: [] } as unknown as DemoDb;
 }
 
 const g = globalThis as unknown as { __alFacilDemo?: DemoDb };
@@ -105,6 +105,9 @@ export function withDefaults(table: string, row: Record<string, unknown>): Row {
     cleaners: { owner_id: "demo", phone: null, access_token: hex(36) },
     cleanings: { booking_id: null, cleaner_id: null, status: "scheduled", price: 0, done_at: null },
     expenses: { description: null },
+    owner_settings: { owner_id: "demo", notify_email: null, notify_checkin: true, daily_digest: true },
+    message_templates: { owner_id: "demo", enabled: true },
+    messages: { error: null },
     guides: { published: false, public_token: hex(24), content: null, generated_by: null },
     ical_feeds: { last_synced_at: null, last_error: null },
     bookings: { feed_id: null, source: "manual", external_uid: null, guest_name: null, num_guests: null, status: "confirmed", checkin_token: hex(36), checkin_completed_at: null, total_amount: null, platform_fee: null },

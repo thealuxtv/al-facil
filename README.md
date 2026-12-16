@@ -4,25 +4,49 @@ Gestão simples para pequenos Alojamentos Locais em Portugal: reservas importada
 
 Stack: **Next.js 15** (App Router, TypeScript, Tailwind) + **Supabase** (Postgres, autenticação, RLS). Publicado no **Netlify** (plano grátis permite uso comercial), com tarefas diárias e backups no **GitHub Actions**.
 
-## O que já funciona (MVP)
+## O que já funciona
 
-| Área | Rota | Estado |
-|---|---|---|
-| Login e registo (email + palavra-passe) | `/login` | ✅ |
-| Painel: próximas chegadas, alertas, totais do mês | `/painel` | ✅ |
-| Casas: criar, ligar calendários iCal, sincronizar, reserva manual | `/casas` | ✅ |
-| Reserva: hóspedes, estado SIBA, cálculo da taxa, link de check-in | `/reservas/[id]` | ✅ |
-| Check-in público do hóspede (EN/PT, sem conta) | `/c/[token]` | ✅ |
-| Boletins SIBA: lista, exportação CSV, marcar como enviados | `/siba` | ✅ (envio manual) |
-| Taxa turística: resumo mensal por município | `/taxa` | ✅ |
-| Tarefa diária: sincronizar calendários e apagar dados com mais de 1 ano | `/api/cron/sync` + GitHub Actions | ✅ |
-| Backup diário encriptado da base de dados | GitHub Actions | ✅ |
+| Área | Rota |
+|---|---|
+| Login e registo | `/login` |
+| Painel: alertas, totais do mês, próximas chegadas, quadro "Hoje" | `/painel` |
+| Casas: calendário de ocupação, calendários iCal, definições, reserva manual | `/casas` |
+| Reserva: estado (dados → SIBA → taxa → limpeza), hóspedes, valores, mensagem pronta a copiar | `/reservas/[id]` |
+| Check-in público do hóspede (EN/PT, email opcional) | `/c/[token]` |
+| Boletins SIBA e Livro de Hóspedes: exportação CSV, marcar como enviados | `/siba` |
+| Taxa turística: resumo mensal por município | `/taxa` |
+| Limpezas automáticas no dia de cada saída, equipa e agenda própria por link | `/limpezas`, `/e/[token]` |
+| Relatórios: receita, comissões, limpezas, despesas, lucro e ocupação | `/relatorios` |
+| Guia do hóspede gerado com IA em PT/EN/FR/ES, com página pública | `/guia`, `/g/[token]` |
+| Mensagens automáticas aos hóspedes (chegada, boas-vindas, saída, avaliação) | `/mensagens` |
+| Avisos ao proprietário: check-in recebido e resumo diário | `/definicoes` |
+| Tarefa diária: calendários, limpezas, mensagens, conservação de dados | `/api/cron/sync` + GitHub Actions |
+| Backup diário encriptado da base de dados | GitHub Actions |
 
 ### Ainda por fazer
 
 - **Envio automático ao SIBA.** Por agora exporta-se um CSV para introduzir no portal. O formato oficial (ficheiro ou webservice) está no manual de utilizador do SIBA e deve ser implementado em `src/lib/siba.ts`.
-- **Valores da taxa turística.** Os valores em `supabase/migrations/0001_init.sql` são exemplos marcados `verified = false`. Confirma cada um no regulamento da câmara e atualiza a tabela `tourist_tax_rules`.
-- Avisos por WhatsApp/email, mensagens automáticas, guia do hóspede com IA, limpezas, faturação (fases seguintes do protótipo).
+- **Valores da taxa turística.** Os valores em `supabase/migrations/0001_init.sql` são exemplos marcados `verified = false`. Confirma cada um no regulamento da câmara.
+- Faturação certificada, channel manager, fechaduras inteligentes, planos e pagamentos.
+
+## Base de dados: ficheiros SQL
+
+Corre-os por ordem no *SQL Editor* do Supabase. Se faltar algum, a app diz qual.
+
+| Ficheiro | O que acrescenta |
+|---|---|
+| `0001_init.sql` | Casas, calendários, reservas, hóspedes, boletins, regras de taxa |
+| `0002_grants.sql` | Permissões da API (necessário em projetos novos) |
+| `0003_limpezas_relatorios.sql` | Equipa, limpezas, valores das reservas, despesas |
+| `0004_guia.sql` | Guia do hóspede |
+| `0005_mensagens.sql` | Modelos de mensagens, histórico, preferências de avisos |
+
+## Variáveis de ambiente opcionais
+
+| Variável | Para quê |
+|---|---|
+| `ANTHROPIC_API_KEY` | Gerar o guia do hóspede com IA (sem ela, o guia é organizado sem tradução) |
+| `RESEND_API_KEY` + `EMAIL_FROM` | Enviar emails (avisos e mensagens automáticas). Ex.: `EMAIL_FROM="AL Fácil <avisos@o-teu-dominio.pt>"` |
 
 ## Ver a app sem configurar nada (modo demonstração)
 

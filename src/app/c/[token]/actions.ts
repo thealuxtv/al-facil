@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { needsSiba } from "@/lib/countries";
+import { notifyCheckin } from "@/lib/notify";
 
 const iso2 = z.string().regex(/^[A-Z]{2}$/);
 const guestSchema = z.object({
@@ -13,6 +14,7 @@ const guestSchema = z.object({
   document_number: z.string().trim().min(3).max(40),
   document_country: iso2,
   residence_country: iso2,
+  email: z.string().trim().email().max(200).optional().or(z.literal("")),
 });
 const payloadSchema = z.object({
   guests: z.array(guestSchema).min(1).max(50),
@@ -42,7 +44,7 @@ export async function submitCheckin(token: string, payload: unknown): Promise<Ch
   const consentAt = new Date().toISOString();
   const { data: inserted, error } = await supabase
     .from("guests")
-    .insert(parsed.data.guests.map((g) => ({ ...g, booking_id: booking.id, consent_at: consentAt })))
+    .insert(parsed.data.guests.map((g, i) => ({ ...g, email: i === 0 && g.email ? g.email : null, booking_id: booking.id, consent_at: consentAt })))
     .select("id, nationality");
   if (error || !inserted) return { ok: false, error: "server" };
 
@@ -59,6 +61,13 @@ export async function submitCheckin(token: string, payload: unknown): Promise<Ch
       num_guests: Math.max(booking.num_guests ?? 0, parsed.data.guests.length),
     })
     .eq("id", booking.id);
+
+  // Aviso ao proprietário (uma falha no email não afeta o check-in)
+  try {
+    await notifyCheckin(supabase, booking.id);
+  } catch {
+    /* ignorado */
+  }
 
   return { ok: true };
 }

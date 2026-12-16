@@ -24,6 +24,7 @@ const RELATIONS: Record<string, Record<string, Rel>> = {
   },
   expenses: { properties: { kind: "one", fk: "property_id" } },
   guides: { properties: { kind: "one", fk: "property_id" } },
+  messages: { bookings: { kind: "one", fk: "booking_id" } },
   guests: { siba_bulletins: { kind: "reverse", fk: "guest_id" }, bookings: { kind: "one", fk: "booking_id" } },
   siba_bulletins: { guests: { kind: "one", fk: "guest_id" } },
   ical_feeds: { properties: { kind: "one", fk: "property_id" } },
@@ -209,6 +210,7 @@ export function createDemoClient(): SupabaseClient {
     from: (table: string) => new Query(table),
     auth: {
       getUser: async () => ({ data: { user: DEMO_USER }, error: null }),
+      admin: { getUserById: async () => ({ data: { user: DEMO_USER }, error: null }) },
       signInWithPassword: async () => ({ data: { user: DEMO_USER, session: {} }, error: null }),
       signUp: async () => ({ data: { user: DEMO_USER, session: {} }, error: null }),
       signOut: async () => ({ error: null }),

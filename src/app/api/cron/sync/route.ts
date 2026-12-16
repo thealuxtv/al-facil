@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { syncFeed } from "@/lib/sync";
 import { ensureCleanings } from "@/lib/cleanings";
+import { runDailyMessages } from "@/lib/notify";
 import { addDays, todayISO } from "@/lib/dates";
 import type { IcalFeed } from "@/lib/types";
 
@@ -45,7 +46,16 @@ export async function GET(req: NextRequest) {
     purged = count ?? 0;
   }
 
+  // Mensagens automáticas aos hóspedes e resumo diário aos proprietários
+  let messages: Awaited<ReturnType<typeof runDailyMessages>> | { error: string };
+  try {
+    messages = await runDailyMessages(supabase, todayISO());
+  } catch (e) {
+    messages = { error: e instanceof Error ? e.message : String(e) };
+  }
+
   return NextResponse.json({
+    messages,
     feeds: results.length,
     errors: results.filter((r) => r.error).length,
     created: results.reduce((s, r) => s + r.created, 0),

@@ -15,8 +15,8 @@ const GROUPS = [
     ],
   },
   { title: "Obrigações legais", items: [{ href: "/siba", label: "Boletins SIBA" }, { href: "/taxa", label: "Taxa turística" }] },
-  { title: "Hóspedes", items: [{ href: "/guia", label: "Guia do hóspede" }] },
-  { title: "Negócio", items: [{ href: "/relatorios", label: "Relatórios" }] },
+  { title: "Hóspedes", items: [{ href: "/mensagens", label: "Mensagens" }, { href: "/guia", label: "Guia do hóspede" }] },
+  { title: "Negócio", items: [{ href: "/relatorios", label: "Relatórios" }, { href: "/definicoes", label: "Definições" }] },
 ];
 
 export function Sidebar() {

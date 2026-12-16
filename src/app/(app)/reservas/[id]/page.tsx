@@ -7,6 +7,8 @@ import { countryName, needsSiba } from "@/lib/countries";
 import { formatEuro, nightsBetween, shortDate } from "@/lib/dates";
 import { Chip, Empty, PageHeader } from "@/components/ui";
 import { CopyLink } from "@/components/CopyLink";
+import { MessageCopy } from "@/components/MessageCopy";
+import { DEFAULT_TEMPLATES, formatDatePt, langFor, renderTemplate } from "@/lib/messages";
 import { markSibaSent, setBookingStatus } from "../actions";
 import { BookingEditForm } from "../BookingEditForm";
 
@@ -27,13 +29,32 @@ export default async function ReservaPage({ params }: { params: Promise<{ id: st
   const { data } = await supabase.from("bookings").select(BOOKING_SELECT).eq("id", id).single();
   if (!data) notFound();
   const b = normalize(data);
-  const { data: cleaning } = await supabase.from("cleanings").select("date, status").eq("booking_id", b.id).maybeSingle();
+  const [{ data: cleaning }, { data: tpl }, { data: guide }, { data: times }] = await Promise.all([
+    supabase.from("cleanings").select("date, status").eq("booking_id", b.id).maybeSingle(),
+    supabase.from("message_templates").select("body_pt, body_en").eq("kind", "confirmacao").maybeSingle(),
+    supabase.from("guides").select("public_token, published").eq("property_id", b.property_id).maybeSingle(),
+    supabase.from("properties").select("checkin_time, checkout_time").eq("id", b.property_id).single(),
+  ]);
 
   const ci = checkinState(b);
   const si = sibaState(b);
   const tax = bookingTax(b);
   const nights = nightsBetween(b.check_in, b.check_out);
-  const link = `${await siteUrl()}/c/${b.checkin_token}`;
+  const base = await siteUrl();
+  const link = `${base}/c/${b.checkin_token}`;
+  const msgVars = (lang: "pt" | "en") => ({
+    nome: (b.guests[0]?.full_name ?? b.guest_name ?? "").split(" ")[0] || (lang === "pt" ? "olá" : "there"),
+    casa: b.property.name,
+    entrada: formatDatePt(b.check_in, lang),
+    saida: formatDatePt(b.check_out, lang),
+    hora_entrada: (times?.checkin_time ?? "15:00").slice(0, 5),
+    hora_saida: (times?.checkout_time ?? "11:00").slice(0, 5),
+    link_checkin: link,
+    link_guia: guide?.published ? `${base}/g/${guide.public_token}` : "",
+  });
+  const confirmPt = renderTemplate(tpl?.body_pt ?? DEFAULT_TEMPLATES.confirmacao.pt, msgVars("pt"));
+  const confirmEn = renderTemplate(tpl?.body_en ?? DEFAULT_TEMPLATES.confirmacao.en, msgVars("en"));
+  const leadEmail = b.guests.find((g) => g.email);
   const pendingForeign = b.guests.filter((g) => needsSiba(g.nationality) && g.siba && g.siba.status !== "sent");
 
   return (
@@ -67,7 +88,7 @@ export default async function ReservaPage({ params }: { params: Promise<{ id: st
             },
             {
               label: "Limpeza",
-              detail: cleaning ? `${cleaning.status === "done" ? "Feita" : "Agendada"} · ${shortDate(cleaning.date)}` : "Por criar",
+              detail: cleaning ? `${cleaning.status === "done" ? "Feita" : "Agendada"} · ${shortDate(cleaning.date)}` : "Criada no dia da saída",
               tone: cleaning?.status === "done" ? "green" : cleaning ? "blue" : "gray",
             },
           ].map((st) => (
@@ -129,10 +150,23 @@ export default async function ReservaPage({ params }: { params: Promise<{ id: st
         </section>
 
         <aside className="flex min-w-0 flex-[1_1_300px] flex-col gap-4">
-          <section className="card flex flex-col gap-3 p-5">
-            <h2 className="text-[17px] font-semibold">Link de check-in</h2>
-            <CopyLink url={link} />
-          </section>
+          {!b.checkin_completed_at ? (
+            <section className="card flex flex-col gap-3 p-5">
+              <h2 className="text-[17px] font-semibold">Mensagem para o hóspede</h2>
+              <p className="text-[13px] text-muted">Copia e envia pela conversa do Airbnb ou do Booking. Já inclui o link de check-in.</p>
+              <MessageCopy pt={confirmPt} en={confirmEn} initial={b.source === "manual" ? "pt" : "en"} />
+            </section>
+          ) : (
+            <section className="card flex flex-col gap-3 p-5">
+              <h2 className="text-[17px] font-semibold">Link de check-in</h2>
+              <CopyLink url={link} />
+              <p className="text-[13px] text-muted">
+                {leadEmail?.email
+                  ? `As mensagens automáticas vão para ${leadEmail.email} (${langFor(b.guests[0]?.nationality) === "pt" ? "português" : "inglês"}).`
+                  : "O hóspede não deixou email: as mensagens automáticas não são enviadas."}
+              </p>
+            </section>
+          )}
 
           <section className="card flex flex-col gap-2 p-5 text-sm">
             <h2 className="text-[17px] font-semibold">Taxa turística</h2>
