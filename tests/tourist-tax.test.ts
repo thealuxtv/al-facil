@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { calculateTouristTax } from "@/lib/tourist-tax";
 
-const porto = { amount_per_night: 3, max_nights: 7, exempt_age_up_to: 13 };
+const porto = { amount_per_night: 3, max_nights: 7, exempt_age_up_to: 12 };
+const gaia = { amount_per_night: 3, max_nights: 7, exempt_age_up_to: 15 };
 
 describe("calculateTouristTax", () => {
   it("2 adultos, 3 noites a 3 € = 18 €", () => {
@@ -49,5 +50,14 @@ describe("calculateTouristTax", () => {
     const r = calculateTouristTax({ amount_per_night: 2.5, max_nights: null, exempt_age_up_to: null },
       { check_in: "2026-01-01", check_out: "2026-01-04", num_guests: 3 }, []);
     expect(r.totalCents).toBe(2250);
+  });
+
+  it("Gaia: paga a partir dos 16 anos", () => {
+    const r = calculateTouristTax(gaia, { check_in: "2026-12-15", check_out: "2026-12-17", num_guests: 2 }, [
+      { birth_date: "2011-01-01" }, // 15 anos → isento
+      { birth_date: "2010-12-15" }, // faz 16 no dia da entrada → paga
+    ]);
+    expect(r.exemptGuests).toBe(1);
+    expect(r.totalCents).toBe(600);
   });
 });

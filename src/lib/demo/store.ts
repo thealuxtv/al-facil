@@ -19,9 +19,9 @@ const hex = (n: number) => Array.from({ length: n }, () => Math.floor(Math.rando
 
 function seed(): DemoDb {
   const rules = [
-    { id: "rule-porto", municipality: "Porto", amount_per_night: 3, max_nights: 7, exempt_age_up_to: 13, verified: false },
-    { id: "rule-gaia", municipality: "Vila Nova de Gaia", amount_per_night: 3, max_nights: 7, exempt_age_up_to: 13, verified: false },
-    { id: "rule-lisboa", municipality: "Lisboa", amount_per_night: 4, max_nights: 7, exempt_age_up_to: 13, verified: false },
+    { id: "rule-porto", municipality: "Porto", amount_per_night: 3, max_nights: 7, exempt_age_up_to: 12, verified: true },
+    { id: "rule-gaia", municipality: "Vila Nova de Gaia", amount_per_night: 3, max_nights: 7, exempt_age_up_to: 15, verified: true },
+    { id: "rule-lisboa", municipality: "Lisboa", amount_per_night: 4, max_nights: 7, exempt_age_up_to: 12, verified: true },
   ];
   const properties = [
     { id: "prop-ribeira", owner_id: "demo", name: "Apartamento Ribeira", rnal: "000000/AL", address: "Porto", municipality: "Porto", tax_rule_id: "rule-porto", max_guests: 2, created_at: now(), ...PROPERTY_DEFAULTS, cleaning_price: 35, default_cleaner_id: "cl-ana" },
