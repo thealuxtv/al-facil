@@ -37,7 +37,7 @@ Abre http://localhost:3000. Para testar o check-in do hóspede, abre uma reserva
 
 ## Como pôr a correr (com Supabase)
 
-1. **Supabase:** cria um projeto em [supabase.com](https://supabase.com). No *SQL Editor*, corre o conteúdo de `supabase/migrations/0001_init.sql`.
+1. **Supabase:** cria um projeto em [supabase.com](https://supabase.com). No *SQL Editor*, corre o conteúdo de `supabase/migrations/0001_init.sql` e depois o de `supabase/migrations/0002_grants.sql`.
 2. **Variáveis de ambiente:** copia `.env.example` para `.env.local` e preenche com os valores de *Project Settings → API*.
 3. **Instalar e arrancar:**
    ```bash
