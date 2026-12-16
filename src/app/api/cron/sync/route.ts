@@ -15,8 +15,10 @@ export const maxDuration = 60;
  * Protegida pelo cabeçalho Authorization: Bearer <CRON_SECRET>.
  */
 export async function GET(req: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
+  // Ignora espaços e mudanças de linha que vêm com o copiar/colar dos valores
+  const secret = process.env.CRON_SECRET?.trim();
+  const given = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim();
+  if (!secret || given !== secret) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 

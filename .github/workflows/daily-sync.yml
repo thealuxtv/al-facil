@@ -25,5 +25,5 @@ jobs:
             echo "Faltam os secrets APP_URL e/ou CRON_SECRET."; exit 1
           fi
           curl --fail-with-body --silent --show-error --max-time 120 \
-            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "Authorization: Bearer $(printf %s "$CRON_SECRET" | tr -d "[:space:]")" \
             "${APP_URL%/}/api/cron/sync"
