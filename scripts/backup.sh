@@ -7,6 +7,24 @@ set -euo pipefail
 OUT_DIR="${1:-backup-out}"
 : "${SUPABASE_DB_URL:?Falta SUPABASE_DB_URL}"
 : "${BACKUP_PASSPHRASE:?Falta BACKUP_PASSPHRASE}"
+
+# Limpa espaços, mudanças de linha e aspas que vêm com o copiar/colar
+DB_URL="$(printf '%s' "$SUPABASE_DB_URL" | tr -d '\r\n' | sed -e 's/^[[:space:]"'"'"']*//' -e 's/[[:space:]"'"'"']*$//')"
+case "$DB_URL" in
+  postgres://*|postgresql://*) ;;
+  *)
+    echo "SUPABASE_DB_URL não é um URI válido: tem de começar por postgresql:// (Supabase → Connect → Session pooler → URI)." >&2
+    exit 1 ;;
+esac
+case "$DB_URL" in
+  *"[YOUR-PASSWORD]"*)
+    echo "SUPABASE_DB_URL ainda tem [YOUR-PASSWORD]: troca-o pela palavra-passe da base de dados." >&2
+    exit 1 ;;
+esac
+case "$DB_URL" in
+  *pooler.supabase.com*) ;;
+  *) echo "Aviso: o URI não é do Session pooler (…pooler.supabase.com). A ligação direta pode falhar no GitHub (sem IPv6)." >&2 ;;
+esac
 if [ "${#BACKUP_PASSPHRASE}" -lt 20 ]; then
   echo "BACKUP_PASSPHRASE demasiado curta (mínimo 20 caracteres)." >&2
   exit 1
@@ -18,7 +36,7 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$OUT_DIR"
 
 dump() {
-  docker run --rm -e PGURL="$SUPABASE_DB_URL" postgres:17 \
+  docker run --rm -e PGURL="$DB_URL" postgres:17 \
     sh -c 'pg_dump "$PGURL" --no-owner --no-privileges '"$*"
 }
 
