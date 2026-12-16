@@ -7,7 +7,8 @@ import { countryName, needsSiba } from "@/lib/countries";
 import { formatEuro, nightsBetween, shortDate } from "@/lib/dates";
 import { Chip, Empty, PageHeader } from "@/components/ui";
 import { CopyLink } from "@/components/CopyLink";
-import { markSibaSent, setBookingStatus, updateNumGuests } from "../actions";
+import { markSibaSent, setBookingStatus } from "../actions";
+import { BookingEditForm } from "../BookingEditForm";
 
 export const dynamic = "force-dynamic";
 
@@ -123,14 +124,16 @@ export default async function ReservaPage({ params }: { params: Promise<{ id: st
 
           <section className="card flex flex-col gap-3 p-5 text-sm">
             <h2 className="text-[17px] font-semibold">Reserva</h2>
-            <form action={updateNumGuests} className="flex items-end gap-2">
-              <input type="hidden" name="booking_id" value={b.id} />
-              <div className="flex flex-1 flex-col gap-1.5">
-                <label htmlFor="num_guests" className="label">N.º de hóspedes</label>
-                <input id="num_guests" name="num_guests" type="number" min={1} max={50} defaultValue={b.num_guests ?? ""} className="input" />
-              </div>
-              <button type="submit" className="btn-secondary h-11">Guardar</button>
-            </form>
+            <BookingEditForm
+              bookingId={b.id}
+              manual={b.source === "manual"}
+              guestName={b.guest_name}
+              numGuests={b.num_guests}
+              checkIn={b.check_in}
+              checkOut={b.check_out}
+              totalAmount={b.total_amount}
+              platformFee={b.platform_fee}
+            />
             <form action={setBookingStatus}>
               <input type="hidden" name="booking_id" value={b.id} />
               <input type="hidden" name="status" value={b.status === "cancelled" ? "confirmed" : "cancelled"} />

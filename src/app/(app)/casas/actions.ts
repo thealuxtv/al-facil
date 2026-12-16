@@ -94,3 +94,53 @@ export async function createManualBooking(_: FormState, formData: FormData): Pro
   if (error) return { error: error.message };
   redirect(`/reservas/${data.id}`);
 }
+
+const settingsSchema = z.object({
+  property_id: z.string().uuid(),
+  name: z.string().trim().min(2, "Indica o nome da casa."),
+  rnal: z.string().trim().optional(),
+  address: z.string().trim().optional(),
+  max_guests: z.coerce.number().int().min(1).max(50),
+  tax_rule_id: z.string().optional(),
+  checkin_time: z.string().regex(/^\d{2}:\d{2}/, "Hora de entrada inválida."),
+  checkout_time: z.string().regex(/^\d{2}:\d{2}/, "Hora de saída inválida."),
+  cleaning_price: z.coerce.number().min(0).max(10000),
+  default_cleaner_id: z.string().optional(),
+  cleaning_checklist: z.string().max(2000).optional(),
+});
+
+export async function updateProperty(_: FormState, formData: FormData): Promise<FormState> {
+  const parsed = settingsSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const { property_id, tax_rule_id, default_cleaner_id, ...d } = parsed.data;
+  const supabase = await createClient();
+
+  const update: Record<string, unknown> = {
+    ...d,
+    rnal: d.rnal || null,
+    address: d.address || null,
+    cleaning_checklist: d.cleaning_checklist ?? "",
+    default_cleaner_id: default_cleaner_id || null,
+  };
+  if (tax_rule_id && tax_rule_id !== "keep") {
+    if (tax_rule_id === "none") update.tax_rule_id = null;
+    else {
+      const { data: rule } = await supabase.from("tourist_tax_rules").select("id, municipality").eq("id", tax_rule_id).single();
+      if (rule) {
+        update.tax_rule_id = rule.id;
+        update.municipality = rule.municipality;
+      }
+    }
+  }
+  const { error } = await supabase.from("properties").update(update).eq("id", property_id);
+  if (error) return { error: error.message };
+  revalidatePath(`/casas/${property_id}`);
+  return { ok: "Definições guardadas." };
+}
+
+export async function deleteProperty(formData: FormData) {
+  const supabase = await createClient();
+  await supabase.from("properties").delete().eq("id", String(formData.get("property_id")));
+  revalidatePath("/casas");
+  redirect("/casas");
+}

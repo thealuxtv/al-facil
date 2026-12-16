@@ -12,7 +12,17 @@ type Rel = { kind: "one"; fk: string } | { kind: "many"; fk: string } | { kind: 
 // Relações entre tabelas (equivalente às chaves estrangeiras do esquema)
 const RELATIONS: Record<string, Record<string, Rel>> = {
   bookings: { properties: { kind: "one", fk: "property_id" }, guests: { kind: "many", fk: "booking_id" } },
-  properties: { tourist_tax_rules: { kind: "one", fk: "tax_rule_id" }, ical_feeds: { kind: "many", fk: "property_id" } },
+  properties: {
+    tourist_tax_rules: { kind: "one", fk: "tax_rule_id" },
+    ical_feeds: { kind: "many", fk: "property_id" },
+    cleaners: { kind: "one", fk: "default_cleaner_id" },
+  },
+  cleanings: {
+    properties: { kind: "one", fk: "property_id" },
+    cleaners: { kind: "one", fk: "cleaner_id" },
+    bookings: { kind: "one", fk: "booking_id" },
+  },
+  expenses: { properties: { kind: "one", fk: "property_id" } },
   guests: { siba_bulletins: { kind: "reverse", fk: "guest_id" }, bookings: { kind: "one", fk: "booking_id" } },
   siba_bulletins: { guests: { kind: "one", fk: "guest_id" } },
   ical_feeds: { properties: { kind: "one", fk: "property_id" } },

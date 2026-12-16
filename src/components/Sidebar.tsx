@@ -5,8 +5,16 @@ import { usePathname } from "next/navigation";
 import { signOut } from "@/app/login/actions";
 
 const GROUPS = [
-  { title: "Operação", items: [{ href: "/painel", label: "Painel" }, { href: "/casas", label: "Casas e calendários" }] },
+  {
+    title: "Operação",
+    items: [
+      { href: "/painel", label: "Painel" },
+      { href: "/casas", label: "Casas e calendários" },
+      { href: "/limpezas", label: "Limpezas" },
+    ],
+  },
   { title: "Obrigações legais", items: [{ href: "/siba", label: "Boletins SIBA" }, { href: "/taxa", label: "Taxa turística" }] },
+  { title: "Negócio", items: [{ href: "/relatorios", label: "Relatórios" }] },
 ];
 
 export function Sidebar() {

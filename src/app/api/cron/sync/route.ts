@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { syncFeed } from "@/lib/sync";
+import { ensureCleanings } from "@/lib/cleanings";
 import { addDays, todayISO } from "@/lib/dates";
 import type { IcalFeed } from "@/lib/types";
 
@@ -28,6 +29,9 @@ export async function GET(req: NextRequest) {
   for (let i = 0; i < list.length; i += 5) {
     results.push(...(await Promise.all(list.slice(i, i + 5).map((f) => syncFeed(supabase, f)))));
   }
+
+  // Limpezas das reservas novas ou canceladas
+  await ensureCleanings(supabase);
 
   // Conservação: dados dos hóspedes de reservas que terminaram há mais de 1 ano.
   const cutoff = addDays(todayISO(), -365);

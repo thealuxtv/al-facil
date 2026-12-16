@@ -15,6 +15,11 @@ export type Property = {
   municipality: string;
   tax_rule_id: string | null;
   max_guests: number;
+  checkin_time: string;
+  checkout_time: string;
+  cleaning_price: number;
+  cleaning_checklist: string;
+  default_cleaner_id: string | null;
 };
 
 export type IcalFeed = {
@@ -39,6 +44,8 @@ export type Booking = {
   status: "confirmed" | "cancelled";
   checkin_token: string;
   checkin_completed_at: string | null;
+  total_amount: number | null;
+  platform_fee: number | null;
 };
 
 export type Guest = {
@@ -60,4 +67,27 @@ export type SibaBulletin = {
   status: "pending" | "exported" | "sent" | "error";
   exported_at: string | null;
   sent_at: string | null;
+};
+
+export type Cleaner = { id: string; name: string; phone: string | null; access_token: string };
+
+export type Cleaning = {
+  id: string;
+  property_id: string;
+  booking_id: string | null;
+  date: string;
+  cleaner_id: string | null;
+  status: "scheduled" | "done";
+  price: number;
+  done_at: string | null;
+};
+
+export type ExpenseCategory = "manutencao" | "consumiveis" | "servicos" | "impostos" | "outros";
+export type Expense = {
+  id: string;
+  property_id: string;
+  date: string;
+  category: ExpenseCategory;
+  description: string | null;
+  amount: number;
 };

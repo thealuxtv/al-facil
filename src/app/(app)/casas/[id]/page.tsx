@@ -4,9 +4,9 @@ import { createClient } from "@/lib/supabase/server";
 import { checkinState, loadBookings } from "@/lib/queries";
 import { shortDate, todayISO } from "@/lib/dates";
 import { Chip, Empty, PageHeader } from "@/components/ui";
-import { AddFeedForm, ManualBookingForm } from "../forms";
+import { AddFeedForm, DeletePropertyButton, ManualBookingForm, PropertySettingsForm } from "../forms";
 import { removeFeed, syncProperty } from "../actions";
-import type { IcalFeed } from "@/lib/types";
+import type { IcalFeed, Property, TaxRule } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,12 @@ export default async function CasaPage({ params }: { params: Promise<{ id: strin
     .single();
   if (!property) notFound();
 
-  const bookings = (await loadBookings(supabase, { checkOutFrom: todayISO() })).filter((b) => b.property_id === id);
+  const [bookingsAll, { data: rules }, { data: cleaners }] = await Promise.all([
+    loadBookings(supabase, { checkOutFrom: todayISO() }),
+    supabase.from("tourist_tax_rules").select("*").order("municipality"),
+    supabase.from("cleaners").select("id, name").order("name"),
+  ]);
+  const bookings = bookingsAll.filter((b) => b.property_id === id);
   const feeds = property.ical_feeds as IcalFeed[];
 
   return (
@@ -100,6 +105,14 @@ export default async function CasaPage({ params }: { params: Promise<{ id: strin
       <section className="card flex flex-col gap-4 p-5">
         <h2 className="text-[17px] font-semibold">Nova reserva manual</h2>
         <ManualBookingForm propertyId={id} />
+      </section>
+
+      <section className="card flex flex-col gap-4 p-5">
+        <h2 className="text-[17px] font-semibold">Definições da casa</h2>
+        <PropertySettingsForm property={property as Property} rules={(rules ?? []) as TaxRule[]} cleaners={cleaners ?? []} />
+        <div className="border-t border-[#ecedea] pt-4">
+          <DeletePropertyButton propertyId={id} name={property.name} />
+        </div>
       </section>
     </>
   );

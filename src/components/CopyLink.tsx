@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function CopyLink({ url }: { url: string }) {
+export function CopyLink({ url, label = "Copiar link para enviar ao hóspede" }: { url: string; label?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex flex-col gap-2">
@@ -16,7 +16,7 @@ export function CopyLink({ url }: { url: string }) {
           setTimeout(() => setCopied(false), 2000);
         }}
       >
-        {copied ? "Copiado ✓" : "Copiar link para enviar ao hóspede"}
+        {copied ? "Copiado ✓" : label}
       </button>
     </div>
   );
