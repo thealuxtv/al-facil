@@ -12,6 +12,7 @@ async function databaseStatus(): Promise<DbStatus> {
   const checks: [string, string][] = [
     ["bookings", "0001_init.sql"],
     ["cleanings", "0003_limpezas_relatorios.sql"],
+    ["guides", "0004_guia.sql"],
   ];
   for (const [table, file] of checks) {
     const { error } = await supabase.from(table).select("id").limit(1);

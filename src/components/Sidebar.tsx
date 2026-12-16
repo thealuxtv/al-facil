@@ -14,6 +14,7 @@ const GROUPS = [
     ],
   },
   { title: "Obrigações legais", items: [{ href: "/siba", label: "Boletins SIBA" }, { href: "/taxa", label: "Taxa turística" }] },
+  { title: "Hóspedes", items: [{ href: "/guia", label: "Guia do hóspede" }] },
   { title: "Negócio", items: [{ href: "/relatorios", label: "Relatórios" }] },
 ];
 

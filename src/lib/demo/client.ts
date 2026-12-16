@@ -23,6 +23,7 @@ const RELATIONS: Record<string, Record<string, Rel>> = {
     bookings: { kind: "one", fk: "booking_id" },
   },
   expenses: { properties: { kind: "one", fk: "property_id" } },
+  guides: { properties: { kind: "one", fk: "property_id" } },
   guests: { siba_bulletins: { kind: "reverse", fk: "guest_id" }, bookings: { kind: "one", fk: "booking_id" } },
   siba_bulletins: { guests: { kind: "one", fk: "guest_id" } },
   ical_feeds: { properties: { kind: "one", fk: "property_id" } },
@@ -91,6 +92,7 @@ class Query implements PromiseLike<Result> {
   private payload: Record<string, unknown> | Record<string, unknown>[] | null = null;
   private wantCount = false;
   private head = false;
+  private maybe = false;
 
   constructor(private table: string) {}
 
@@ -148,6 +150,11 @@ class Query implements PromiseLike<Result> {
     this.isSingle = true;
     return this;
   }
+  maybeSingle() {
+    this.isSingle = true;
+    this.maybe = true;
+    return this;
+  }
 
   private run(): Result {
     const db = demoDb();
@@ -182,7 +189,8 @@ class Query implements PromiseLike<Result> {
     const data = this.op === "select" || this.selectStr ? result.map((r) => expand(this.table, r, embeds)) : null;
     if (this.isSingle) {
       const first = Array.isArray(data) ? data[0] : null;
-      return first ? { data: first, error: null } : { data: null, error: { message: "Não encontrado" } };
+      if (first) return { data: first, error: null };
+      return this.maybe ? { data: null, error: null } : { data: null, error: { message: "Não encontrado" } };
     }
     return { data, error: null, count };
   }

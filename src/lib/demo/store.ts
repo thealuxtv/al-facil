@@ -75,7 +75,20 @@ function seed(): DemoDb {
     { id: "ex-1", property_id: "prop-rio", date: day(-20), category: "manutencao", description: "Reparação do esquentador", amount: 120, created_at: now() },
     { id: "ex-2", property_id: "prop-ribeira", date: day(-10), category: "consumiveis", description: "Café, papel e detergentes", amount: 38.5, created_at: now() },
   ];
-  return { tourist_tax_rules: rules, properties, ical_feeds, bookings, guests, siba_bulletins, cleaners, cleanings: [], expenses } as unknown as DemoDb;
+  const section = (title: string, body: string) => ({ title, body });
+  const guides = [
+    {
+      id: "gd-1", property_id: "prop-ribeira", published: true, public_token: hex(24), generated_by: "ai", updated_at: now(),
+      notes: "check-in 15h check-out 11h\ncodigo porta 4821, chave na caixa\nwifi Ribeira_Guest pass douro2026\nnao fumar, silencio depois das 22h",
+      content: {
+        pt: { title: "Bem-vindo ao Apartamento Ribeira", sections: [section("Chegada e saída", "Entrada a partir das 15:00 e saída até às 11:00. Código da porta: 4821. A chave está na caixa ao lado da entrada."), section("Wi-Fi", "Rede: Ribeira_Guest\nPalavra-passe: douro2026"), section("Regras da casa", "Proibido fumar. Silêncio a partir das 22:00."), section("Emergência", "Número europeu de emergência: 112.")] },
+        en: { title: "Welcome to Apartamento Ribeira", sections: [section("Arrival and departure", "Check-in from 15:00, check-out by 11:00. Door code: 4821. The key is in the box next to the entrance."), section("Wi-Fi", "Network: Ribeira_Guest\nPassword: douro2026"), section("House rules", "No smoking. Quiet after 22:00."), section("Emergency", "European emergency number: 112.")] },
+        fr: { title: "Bienvenue à l'Apartamento Ribeira", sections: [section("Arrivée et départ", "Arrivée à partir de 15h00, départ avant 11h00. Code de la porte : 4821. La clé est dans la boîte à côté de l'entrée."), section("Wi-Fi", "Réseau : Ribeira_Guest\nMot de passe : douro2026"), section("Règles de la maison", "Interdit de fumer. Silence après 22h00."), section("Urgence", "Numéro d'urgence européen : 112.")] },
+        es: { title: "Bienvenido al Apartamento Ribeira", sections: [section("Llegada y salida", "Entrada a partir de las 15:00 y salida hasta las 11:00. Código de la puerta: 4821. La llave está en la caja junto a la entrada."), section("Wi-Fi", "Red: Ribeira_Guest\nContraseña: douro2026"), section("Normas de la casa", "Prohibido fumar. Silencio a partir de las 22:00."), section("Emergencia", "Número europeo de emergencia: 112.")] },
+      },
+    },
+  ];
+  return { tourist_tax_rules: rules, properties, ical_feeds, bookings, guests, siba_bulletins, cleaners, cleanings: [], expenses, guides } as unknown as DemoDb;
 }
 
 const g = globalThis as unknown as { __alFacilDemo?: DemoDb };
@@ -92,6 +105,7 @@ export function withDefaults(table: string, row: Record<string, unknown>): Row {
     cleaners: { owner_id: "demo", phone: null, access_token: hex(36) },
     cleanings: { booking_id: null, cleaner_id: null, status: "scheduled", price: 0, done_at: null },
     expenses: { description: null },
+    guides: { published: false, public_token: hex(24), content: null, generated_by: null },
     ical_feeds: { last_synced_at: null, last_error: null },
     bookings: { feed_id: null, source: "manual", external_uid: null, guest_name: null, num_guests: null, status: "confirmed", checkin_token: hex(36), checkin_completed_at: null, total_amount: null, platform_fee: null },
     guests: { tax_exempt: false },
